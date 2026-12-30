@@ -38,8 +38,8 @@
           </label>
           <fieldset class="flex items-end gap-2 text-sm">
             <legend class="sr-only">Custom screen size</legend>
-            <label class="grid gap-1">Width <input id="screen-width" type="number" min="320" max="16384" class="input w-24 text-base"></label>
-            <label class="grid gap-1">Height <input id="screen-height" type="number" min="320" max="16384" class="input w-24 text-base"></label>
+            <label class="grid gap-1">Width <input id="screen-width" type="number" min="320" max="16384" class="input w-20 text-base"></label>
+            <label class="grid gap-1">Height <input id="screen-height" type="number" min="320" max="16384" class="input w-20 text-base"></label>
           </fieldset>
           <label class="grid gap-1 text-sm">Background
             <select id="background" class="input text-base">
@@ -48,12 +48,17 @@
           </label>
           <button type="button" id="scene-pick" class="button" hidden>Choose picture</button>
           <input id="scene-file" type="file" accept="image/*" hidden>
+          <label class="grid gap-1 text-sm">Tab <select id="tab" class="input text-base"></select></label>
+          <label class="option">Typing <input id="chat-open" type="checkbox" class="switch" checked></label>
+          <label class="option">Game HUD <input id="show-hud" type="checkbox" class="switch" checked></label>
+          <label class="option">Close-up <input id="close-up" type="checkbox" class="switch"></label>
           <div class="ml-auto flex gap-2">
-            <button type="button" id="undo" class="button">Undo</button>
-            <button type="button" id="redo" class="button">Redo</button>
-            <button type="button" id="reset" class="button">Reset</button>
+            <button type="button" id="undo" class="button icon-button" aria-label="Undo" title="Undo"><span class="icon icon-undo"></span></button>
+            <button type="button" id="redo" class="button icon-button" aria-label="Redo" title="Redo"><span class="icon icon-redo"></span></button>
+            <button type="button" id="reset" class="button icon-button" aria-label="Reset all settings" title="Reset all settings"><span class="icon icon-reset"></span></button>
           </div>
         </div>
+        <p id="chat-help" class="mb-3 text-sm text-muted">Drag the window or its handles. With the keyboard, select the window and use the arrow keys. Shift moves in steps of 10, Alt changes the size.</p>
 
         <div class="screen-space">
         <div id="screen" class="screen">
@@ -92,13 +97,6 @@
         </div>
         </div>
 
-        <div class="mt-2 flex flex-wrap items-center gap-x-6">
-          <label class="check">Tab <select id="tab" class="input"></select></label>
-          <label class="check"><input id="chat-open" type="checkbox" class="switch" checked> Typing</label>
-          <label class="check"><input id="show-hud" type="checkbox" class="switch" checked> Game HUD</label>
-          <label class="check"><input id="close-up" type="checkbox" class="switch"> Close-up</label>
-        </div>
-        <p id="chat-help" class="mt-1 text-sm text-muted">Drag the window or its handles. With the keyboard, select the window and use the arrow keys. Shift moves in steps of 10, Alt changes the size.</p>
       </section>
 
       <section class="bg-surface lg:flex lg:min-h-0 lg:flex-col" aria-label="Settings">

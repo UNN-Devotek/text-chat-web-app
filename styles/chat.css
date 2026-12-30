@@ -14,7 +14,7 @@
 
 .screen-space { container-type: inline-size; position: sticky; top: 0; z-index: 10; --screen-max-height: 45dvh; }
 @media (width >= 64rem) {
-  .screen-space { container-type: size; position: static; flex: 1; min-height: 0; display: grid; align-items: center; --screen-max-height: 100cqh; }
+  .screen-space { container-type: size; position: static; flex: 1; min-height: 0; --screen-max-height: 100cqh; }
 }
 .screen { position: relative; overflow: hidden; width: min(100cqw, var(--screen-max-height) * var(--screen-ratio)); aspect-ratio: var(--screen-ratio); margin-inline: auto; background: #000; }
 .stage { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }

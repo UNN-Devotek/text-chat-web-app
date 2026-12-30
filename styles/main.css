@@ -41,7 +41,13 @@
   .switch::before { content: ''; position: absolute; inset-block: 0.1875rem; left: 0.1875rem; width: 1rem; border-radius: 50%; background: var(--color-control); }
   .switch:checked { background: var(--color-active); border-color: var(--color-active); }
   .switch:checked::before { left: 1.4375rem; background: var(--color-on-active); }
-  .check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--spacing-control); cursor: pointer; }
+  .option { display: grid; gap: 0.25rem; font-size: var(--text-sm); cursor: pointer; }
+  .option .switch { margin-block: 0.5rem; }
+  .icon-button { width: 2.5rem; min-height: 2.5rem; padding: 0; }
+  .icon { width: 1.25rem; height: 1.25rem; background: currentColor; mask: var(--icon) center / contain no-repeat; }
+  .icon-undo { --icon: url('/undo.svg'); }
+  .icon-redo { --icon: url('/redo.svg'); }
+  .icon-reset { --icon: url('/reset.svg'); }
   .field { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; }
   .field-reset { width: 1.75rem; height: 2.5rem; border-radius: var(--radius-control); background: var(--color-active); mask: url('/reset.svg') center / 1.125rem no-repeat; cursor: pointer; }
   .field-reset:is(:hover, :focus-visible) { background: var(--color-ink); mask-size: 1.375rem; }
