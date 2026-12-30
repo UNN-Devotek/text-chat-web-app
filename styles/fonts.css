@@ -1,0 +1,127 @@
+@font-face {
+  font-family: 'Overpass Variable';
+  src: url('/fonts/overpass-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Overpass Mono Variable';
+  src: url('/fonts/overpass-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Fonts of the chat preview. An installed original wins over its free substitute. */
+
+@font-face {
+  font-family: 'Chat Roboto Condensed';
+  src: url('/fonts/roboto-condensed-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Roboto Condensed';
+  src: url('/fonts/roboto-condensed-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Arial';
+  src: local('Arial'), url('/fonts/arimo-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Arial';
+  src: local('Arial Bold'), url('/fonts/arimo-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Arial Narrow';
+  src: local('Arial Narrow'), url('/fonts/archivo-narrow-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Arial Narrow';
+  src: local('Arial Narrow Bold'), url('/fonts/archivo-narrow-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Calibri';
+  src: local('Calibri'), url('/fonts/carlito-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Calibri';
+  src: local('Calibri Bold'), url('/fonts/carlito-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Comic Sans';
+  src: local('Comic Sans MS'), url('/fonts/comic-relief-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Comic Sans';
+  src: local('Comic Sans MS Bold'), url('/fonts/comic-relief-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Georgia';
+  src: local('Georgia'), url('/fonts/gelasio-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Georgia';
+  src: local('Georgia Bold'), url('/fonts/gelasio-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Times';
+  src: local('Times New Roman'), url('/fonts/tinos-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Times';
+  src: local('Times New Roman Bold'), url('/fonts/tinos-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Verdana';
+  src: local('Verdana'), url('/fonts/dejavu-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chat Verdana';
+  src: local('Verdana Bold'), url('/fonts/dejavu-sans-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}

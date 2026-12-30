@@ -1,0 +1,10 @@
+name: text-chat-web-app-prod
+
+services:
+  web:
+    build: { context: ., target: prod }
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    expose: ["8080"]
+    mem_limit: 64m

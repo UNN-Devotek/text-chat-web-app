@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#13171f">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <title>Chat customizer - Text Chat Tools</title>
+  <meta name="description" content="Move, resize and color the Text Chat window for Fallout 76 on a screen of your size. Download the finished chatmod.ini.">
+</head>
+<body>
+  <a href="#content" class="button button-primary absolute left-4 top-2 z-20 -translate-y-24 focus:translate-y-0">Skip to content</a>
+  <header class="border-b border-line">
+    <div class="page flex items-center justify-between gap-6 py-2">
+      <a href="/" class="flex min-h-control items-center gap-3 text-lg font-bold text-ink"><img src="/logo.svg" alt="Text Chat" width="80" height="45">Tools</a>
+      <nav aria-label="Main">
+        <a href="/customize/" class="nav-link" aria-current="page">Customizer</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="mx-auto w-full max-w-tool px-gutter py-6">
+    <h1 class="text-xl">Chat customizer</h1>
+    <noscript><p class="mt-4 text-warning">The customizer needs JavaScript.</p></noscript>
+
+    <div class="mt-6 flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6">
+      <section class="max-lg:contents lg:sticky lg:top-4" aria-label="Preview">
+        <div class="mb-3 flex flex-wrap items-end gap-3">
+          <label class="grid gap-1 text-sm">Screen
+            <select id="resolution" class="input text-base">
+              <optgroup label="16:9"><option value="1280x720">1280 x 720</option><option value="1600x900">1600 x 900</option><option value="1920x1080">1920 x 1080</option><option value="2560x1440">2560 x 1440</option><option value="3840x2160">3840 x 2160</option></optgroup>
+              <optgroup label="16:10"><option value="1280x800">1280 x 800</option><option value="1920x1200">1920 x 1200</option><option value="2560x1600">2560 x 1600</option></optgroup>
+              <optgroup label="Ultrawide"><option value="2560x1080">2560 x 1080</option><option value="3440x1440">3440 x 1440</option><option value="3840x1600">3840 x 1600</option><option value="5120x1440">5120 x 1440</option></optgroup>
+              <optgroup label="4:3"><option value="1024x768">1024 x 768</option><option value="1600x1200">1600 x 1200</option></optgroup>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <fieldset class="flex items-end gap-2 text-sm">
+            <legend class="sr-only">Custom screen size</legend>
+            <label class="grid gap-1">Width <input id="screen-width" type="number" min="320" max="16384" class="input w-24 text-base"></label>
+            <label class="grid gap-1">Height <input id="screen-height" type="number" min="320" max="16384" class="input w-24 text-base"></label>
+          </fieldset>
+          <label class="grid gap-1 text-sm">Background
+            <select id="background" class="input text-base">
+              <option value="dusk">Dusk</option><option value="day">Day</option><option value="plain">Plain gray</option><option value="custom">Your screenshot</option>
+            </select>
+          </label>
+          <input id="scene-file" type="file" accept="image/*" hidden>
+          <div class="ml-auto flex gap-2">
+            <button type="button" id="undo" class="button">Undo</button>
+            <button type="button" id="redo" class="button">Redo</button>
+            <button type="button" id="reset" class="button">Reset</button>
+          </div>
+        </div>
+
+        <div id="screen" class="screen lg:relative max-lg:sticky max-lg:top-0 max-lg:z-10 [--screen-max-height:min(70vh,60rem)]">
+          <div id="stage" class="stage">
+            <div id="scene" class="scene" data-scene="dusk"></div>
+            <div id="hud" hidden>
+              <div class="hud-part hud-notices">Notices</div>
+              <div class="hud-part hud-quests">Quests</div>
+              <div class="hud-part hud-health">Health</div>
+              <div class="hud-part hud-compass">Compass</div>
+              <div class="hud-part hud-action-points">Action points</div>
+            </div>
+            <div id="chat" class="chat" aria-hidden="true"></div>
+            <button type="button" id="chat-frame" class="chat-frame" aria-label="Chat window" aria-describedby="chat-help"></button>
+          </div>
+        </div>
+
+        <div class="mt-2 flex flex-wrap items-center gap-x-6">
+          <label class="check">Tab <select id="tab" class="input"></select></label>
+          <label class="check"><input id="chat-open" type="checkbox" class="switch" checked> Typing</label>
+          <label class="check"><input id="show-hud" type="checkbox" class="switch"> Game HUD areas</label>
+          <label class="check"><input id="close-up" type="checkbox" class="switch"> Close-up</label>
+        </div>
+        <p id="chat-help" class="mt-1 text-sm text-muted">Drag the window or its handles. With the keyboard, select the window and use the arrow keys. Shift moves in steps of 10, Alt changes the size.</p>
+        <ul id="warnings" class="mt-3 grid gap-1 text-sm text-warning"></ul>
+      </section>
+
+      <section class="bg-surface" aria-label="Settings">
+        <div class="px-5">
+          <div class="py-4">
+            <h2 class="text-base">Styles to start from</h2>
+            <div id="presets" class="mt-3 flex flex-wrap gap-2"></div>
+          </div>
+          <details class="group" name="settings" open>
+            <summary><h2 class="text-base">Position and size</h2></summary>
+            <div class="pb-4">
+              <div data-fields="position"></div>
+              <div class="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Move the chat to">
+                <button type="button" class="button px-1 text-sm" data-anchor="0 0">Top left</button>
+                <button type="button" class="button px-1 text-sm" data-anchor="0.5 0">Top</button>
+                <button type="button" class="button px-1 text-sm" data-anchor="1 0">Top right</button>
+                <button type="button" class="button px-1 text-sm" data-anchor="0 0.5">Left</button>
+                <button type="button" class="button px-1 text-sm" data-anchor="0.5 0.5">Center</button>
+                <button type="button" class="button px-1 text-sm" data-anchor="1 0.5">Right</button>
+                <button type="button" class="button px-1 text-sm" data-anchor="0 1">Bottom left</button>
+                <button type="button" class="button px-1 text-sm" data-anchor="0.5 1">Bottom</button>
+                <button type="button" class="button px-1 text-sm" data-anchor="1 1">Bottom right</button>
+              </div>
+              <p class="mt-3 text-sm text-muted">The values count on a canvas of 1920 x 1080, which the game scales to your screen.</p>
+            </div>
+          </details>
+          <details class="group" name="settings">
+            <summary><h2 class="text-base">Text</h2></summary>
+            <div data-fields="text" class="pb-4"></div>
+          </details>
+          <details class="group" name="settings">
+            <summary><h2 class="text-base">Channels</h2></summary>
+            <div data-fields="channels" class="pb-4"></div>
+          </details>
+          <details class="group" name="settings">
+            <summary><h2 class="text-base">Background and entry box</h2></summary>
+            <div data-fields="window" class="pb-4"></div>
+          </details>
+          <details class="group" name="settings">
+            <summary><h2 class="text-base">Tabs</h2></summary>
+            <div data-fields="tabs" class="pb-4"></div>
+          </details>
+          <details class="group" name="settings">
+            <summary><h2 class="text-base">User list</h2></summary>
+            <div data-fields="users" class="pb-4"></div>
+          </details>
+          <details class="group" name="settings">
+            <summary><h2 class="text-base">Keys, sounds and behavior</h2></summary>
+            <div data-fields="behavior" class="pb-4"></div>
+          </details>
+          <details class="group">
+            <summary><h2 class="text-base">File contents</h2></summary>
+            <label for="output" class="sr-only">Contents of chatmod.ini</label>
+            <textarea id="output" class="input mb-4 h-64 w-full py-2 font-mono text-sm" readonly wrap="off" spellcheck="false"></textarea>
+          </details>
+        </div>
+        <div class="sticky bottom-0 border-t border-line bg-surface px-5 py-4">
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="download" class="button button-primary col-span-3">Download chatmod.ini</button>
+            <button type="button" id="import" class="button col-span-2">Open my file</button>
+            <button type="button" id="copy" class="button">Copy</button>
+          </div>
+          <input id="import-file" type="file" accept=".ini,text/plain" hidden>
+          <p id="status" class="mt-2 min-h-5 text-sm" role="status"></p>
+          <ul id="import-problems" class="max-h-32 overflow-auto text-sm text-warning"></ul>
+          <p class="mt-1 text-sm text-muted">Save it as <code>Data\configuration\chatmod.ini</code> in the game folder. Then start the game, or send <code>/reload</code> in the chat.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="border-t border-line text-sm text-muted">
+    <div class="page grid gap-6 py-10 md:grid-cols-[1fr_auto]">
+      <p class="max-w-reading">Unofficial fan project for the Text Chat mod by Liyalai. Not affiliated with, endorsed or sponsored by Bethesda Softworks or ZeniMax Media. Fallout is a trademark of ZeniMax Media Inc.</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><a class="link" href="https://www.nexusmods.com/fallout76/mods/151">Text Chat on Nexus Mods</a></li>
+        <li><a class="link" href="https://www.fo76.chat/">fo76.chat</a></li>
+        <li><a class="link" href="https://github.com/UNN-Devotek/text-chat-web-app">Source code</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="/scripts/customizer/main.js"></script>
+</body>
+</html>

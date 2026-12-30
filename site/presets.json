@@ -1,0 +1,251 @@
+[
+  {
+    "name": "Clear reading",
+    "design": {
+      "version": 1,
+      "settings": {
+        "": {
+          "bridgeMode": false
+        },
+        "channelVisibilitySettings": {
+          "showEvent": true,
+          "showGlobal": true,
+          "showTrade": true,
+          "showWhispers": true
+        },
+        "chatBoxSettings": {
+          "chatBoxVisibilityTimeout": 600,
+          "chatBackground": true,
+          "chatBackgroundColor": "0C0F15",
+          "chatBackgroundOpacity": 0.9,
+          "chatBoxLocation-X-Coordinate": 0,
+          "chatBoxLocation-Y-Coordinate": 0,
+          "chatBoxHeight": 210,
+          "chatBoxWidth": 600
+        },
+        "chatEntryBoxSettings": {
+          "chatEntryBackgroundColor": "1B202B",
+          "chatEntryFontColor": "FFFFFF",
+          "chatEntryHeight": 23,
+          "chatEntryOpacity": 0.95,
+          "chatEntryWidth": 600
+        },
+        "userListSettings": {
+          "showUserList": true,
+          "userListHeight": 120,
+          "userListOpacity": 0.8,
+          "userListWidth": 150
+        },
+        "chatBoxTabSettings": {
+          "chatBoxTabColorFocused": "2F3A4D",
+          "chatBoxTabColorOpacity": 0.8,
+          "chatBoxTabColorUnfocused": "151A24",
+          "chatBoxTabFont": "$TextChatFont",
+          "chatBoxTabTextColor": "E4E7EE",
+          "showChatBoxTabs": true
+        },
+        "emojiSettings": {
+          "emojiScale": 4,
+          "showEmojis": true
+        },
+        "fontSettings": {
+          "chatBoxFont": "$TextChatFont",
+          "fontSize": 20,
+          "alertColor": "CBA6F2",
+          "clanColor": "CEB1E2",
+          "eventColor": "FFC0CB",
+          "globalColor": "77E57C",
+          "localColor": "FF8F8F",
+          "mentionsColor": "FFE066",
+          "partyColor": "85A1C4",
+          "serverColor": "F27F5C",
+          "tradeColor": "C7CEB1",
+          "whisperColor": "FFC7A5"
+        },
+        "miscellaneousSettings": {
+          "defaultToGlobalChat": true,
+          "enableTimestamps": false,
+          "openChatKey": "backslash",
+          "shortenChannelTags": true,
+          "enableNameColors": false,
+          "autoSendEvents": false
+        },
+        "notificationSettings": {
+          "enableChatNoise": true,
+          "enableMentionsNoise": true,
+          "enableMentions": true,
+          "playNoiseOnFocusedTabOnly": true
+        },
+        "hudModListSettings": {
+          "hudModList": "hudmodloader"
+        }
+      }
+    }
+  },
+  {
+    "name": "Green terminal",
+    "design": {
+      "version": 1,
+      "settings": {
+        "": {
+          "bridgeMode": false
+        },
+        "channelVisibilitySettings": {
+          "showEvent": true,
+          "showGlobal": true,
+          "showTrade": true,
+          "showWhispers": true
+        },
+        "chatBoxSettings": {
+          "chatBoxVisibilityTimeout": 600,
+          "chatBackground": true,
+          "chatBackgroundColor": "071209",
+          "chatBackgroundOpacity": 0.85,
+          "chatBoxLocation-X-Coordinate": 0,
+          "chatBoxLocation-Y-Coordinate": 0,
+          "chatBoxHeight": 120,
+          "chatBoxWidth": 510
+        },
+        "chatEntryBoxSettings": {
+          "chatEntryBackgroundColor": "0B1F10",
+          "chatEntryFontColor": "5BFF7F",
+          "chatEntryHeight": 23,
+          "chatEntryOpacity": 0.8,
+          "chatEntryWidth": 600
+        },
+        "userListSettings": {
+          "showUserList": true,
+          "userListHeight": 120,
+          "userListOpacity": 0.8,
+          "userListWidth": 150
+        },
+        "chatBoxTabSettings": {
+          "chatBoxTabColorFocused": "1E5A2C",
+          "chatBoxTabColorOpacity": 0.8,
+          "chatBoxTabColorUnfocused": "0B1F10",
+          "chatBoxTabFont": "$TextChatFont",
+          "chatBoxTabTextColor": "8DF7A5",
+          "showChatBoxTabs": true
+        },
+        "emojiSettings": {
+          "emojiScale": 4,
+          "showEmojis": true
+        },
+        "fontSettings": {
+          "chatBoxFont": "$TextChatFont",
+          "fontSize": 16,
+          "alertColor": "FFD166",
+          "clanColor": "C9FFD6",
+          "eventColor": "E3FF8A",
+          "globalColor": "5BFF7F",
+          "localColor": "45D97A",
+          "mentionsColor": "FFFFFF",
+          "partyColor": "9BE8FF",
+          "serverColor": "8CF5D2",
+          "tradeColor": "B6F7A1",
+          "whisperColor": "F2FFB8"
+        },
+        "miscellaneousSettings": {
+          "defaultToGlobalChat": true,
+          "enableTimestamps": false,
+          "openChatKey": "backslash",
+          "shortenChannelTags": true,
+          "enableNameColors": false,
+          "autoSendEvents": false
+        },
+        "notificationSettings": {
+          "enableChatNoise": true,
+          "enableMentionsNoise": true,
+          "enableMentions": true,
+          "playNoiseOnFocusedTabOnly": true
+        },
+        "hudModListSettings": {
+          "hudModList": "hudmodloader"
+        }
+      }
+    }
+  },
+  {
+    "name": "Text only",
+    "design": {
+      "version": 1,
+      "settings": {
+        "": {
+          "bridgeMode": false
+        },
+        "channelVisibilitySettings": {
+          "showEvent": true,
+          "showGlobal": true,
+          "showTrade": true,
+          "showWhispers": true
+        },
+        "chatBoxSettings": {
+          "chatBoxVisibilityTimeout": 600,
+          "chatBackground": false,
+          "chatBackgroundColor": "303030",
+          "chatBackgroundOpacity": 0.8,
+          "chatBoxLocation-X-Coordinate": 0,
+          "chatBoxLocation-Y-Coordinate": 0,
+          "chatBoxHeight": 150,
+          "chatBoxWidth": 510
+        },
+        "chatEntryBoxSettings": {
+          "chatEntryBackgroundColor": "7C787C",
+          "chatEntryFontColor": "13FF17",
+          "chatEntryHeight": 23,
+          "chatEntryOpacity": 0.5,
+          "chatEntryWidth": 600
+        },
+        "userListSettings": {
+          "showUserList": false,
+          "userListHeight": 120,
+          "userListOpacity": 0.8,
+          "userListWidth": 150
+        },
+        "chatBoxTabSettings": {
+          "chatBoxTabColorFocused": "646365",
+          "chatBoxTabColorOpacity": 0.8,
+          "chatBoxTabColorUnfocused": "4A494B",
+          "chatBoxTabFont": "TimesNewRoman",
+          "chatBoxTabTextColor": "B0A295",
+          "showChatBoxTabs": false
+        },
+        "emojiSettings": {
+          "emojiScale": 4,
+          "showEmojis": true
+        },
+        "fontSettings": {
+          "chatBoxFont": "$TextChatFont",
+          "fontSize": 16,
+          "alertColor": "B384E0",
+          "clanColor": "CEB1E2",
+          "eventColor": "FFC0CB",
+          "globalColor": "77E57C",
+          "localColor": "DB5E5E",
+          "mentionsColor": "A18594",
+          "partyColor": "85A1C4",
+          "serverColor": "F27F5C",
+          "tradeColor": "C7CEB1",
+          "whisperColor": "FFC7A5"
+        },
+        "miscellaneousSettings": {
+          "defaultToGlobalChat": true,
+          "enableTimestamps": false,
+          "openChatKey": "backslash",
+          "shortenChannelTags": true,
+          "enableNameColors": false,
+          "autoSendEvents": false
+        },
+        "notificationSettings": {
+          "enableChatNoise": true,
+          "enableMentionsNoise": true,
+          "enableMentions": true,
+          "playNoiseOnFocusedTabOnly": true
+        },
+        "hudModListSettings": {
+          "hudModList": "hudmodloader"
+        }
+      }
+    }
+  }
+]

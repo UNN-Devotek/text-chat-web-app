@@ -1,0 +1,4 @@
+[submodule "text-chat-overlay"]
+	path = vendor/text-chat-overlay
+	url = https://github.com/UNN-Devotek/text-chat-overlay.git
+	branch = dev

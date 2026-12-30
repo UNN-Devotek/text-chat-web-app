@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#13171f">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <title>Text Chat Tools for Fallout 76</title>
+  <meta name="description" content="Design your Text Chat window for Fallout 76 in the browser and download the settings file for the mod.">
+</head>
+<body class="flex min-h-dvh flex-col">
+  <a href="#content" class="button button-primary absolute left-4 top-2 z-20 -translate-y-24 focus:translate-y-0">Skip to content</a>
+  <header class="border-b border-line">
+    <div class="page flex items-center justify-between gap-6 py-2">
+      <a href="/" class="flex min-h-control items-center gap-3 text-lg font-bold text-ink"><img src="/logo.svg" alt="Text Chat" width="80" height="45">Tools</a>
+      <nav aria-label="Main">
+        <a href="/customize/" class="nav-link">Customizer</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="flex grow">
+    <section class="hero flex w-full items-center">
+      <div class="page grid items-center gap-10 py-section lg:grid-cols-[5fr_6fr]">
+        <div>
+          <h1 class="text-display">Make the chat in Fallout&nbsp;76 yours</h1>
+          <p class="mt-6 max-w-reading text-lg text-ink">Place the window, pick the colors and see the result on a screen of your size. Then download the settings file for the Text Chat mod.</p>
+          <p class="mt-8 flex flex-wrap gap-3">
+            <a href="/customize/" class="button button-primary">Customize your chat</a>
+          </p>
+        </div>
+        <div id="chat-sample" class="relative min-h-64 overflow-hidden" role="img" aria-label="The chat window of the mod with tabs, messages from several channels in different colors and the entry box"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="border-t border-line text-sm text-muted">
+    <div class="page grid gap-6 py-10 md:grid-cols-[1fr_auto]">
+      <p class="max-w-reading">Unofficial fan project for the Text Chat mod by Liyalai. Not affiliated with, endorsed or sponsored by Bethesda Softworks or ZeniMax Media. Fallout is a trademark of ZeniMax Media Inc.</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><a class="link" href="https://www.nexusmods.com/fallout76/mods/151">Text Chat on Nexus Mods</a></li>
+        <li><a class="link" href="https://www.fo76.chat/">fo76.chat</a></li>
+        <li><a class="link" href="https://github.com/UNN-Devotek/text-chat-web-app">Source code</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="/scripts/home.js"></script>
+</body>
+</html>

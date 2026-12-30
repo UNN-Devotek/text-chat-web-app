@@ -1,0 +1,43 @@
+/* The chat of the mod in stage units. Measured values: docs/customizer/chat-rendering.md */
+.chat { position: absolute; transform-origin: 0 0; user-select: none; }
+.chat-part { position: absolute; display: block; overflow: hidden; white-space: pre; }
+.chat-tab { text-align: center; }
+.chat-messages { padding: 2px 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-line { display: block; }
+.chat-time { color: #707070; }
+.chat-emoji { display: inline-block; width: var(--emoji-size); height: 1em; font-size: calc(var(--emoji-size) * 0.8); line-height: 1em; text-align: center; vertical-align: middle; overflow: visible; }
+.chat-indicator, .chat-draft, .chat-counter { padding-inline: 2px; font: 16px/24px 'Chat Roboto Condensed'; }
+.chat-indicator { color: #fff; }
+.chat-counter { font-size: 12px; line-height: 17px; text-align: right; color: #fff; opacity: 0.5; }
+.chat-users { outline: 1px solid #fffbfa; outline-offset: -1px; padding: 2px; font: 20px/25px 'Chat Times'; }
+.chat-user { display: block; transform-origin: 0 0; }
+
+.screen { overflow: hidden; width: min(100%, var(--screen-max-height) * var(--screen-ratio)); aspect-ratio: var(--screen-ratio); margin-inline: auto; background: #000; }
+.stage { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+.scene { position: absolute; background: center / cover no-repeat; }
+.scene[data-scene='dusk'] { background-image: url('/scenes/dusk.svg'); }
+.scene[data-scene='day'] { background-image: url('/scenes/day.svg'); }
+.scene[data-scene='plain'] { background-color: #6b7078; }
+
+.hud-part { position: absolute; display: grid; place-items: center; border: 2px dashed rgb(255 255 255 / 0.55); background: rgb(0 0 0 / 0.25); color: #fff; font: 600 22px 'Overpass Variable'; }
+
+.chat-frame { position: absolute; cursor: move; touch-action: none; outline: calc(var(--unit) * 2) solid var(--color-active); }
+.chat-frame:focus-visible { outline: calc(var(--unit) * 4) solid var(--color-focus); outline-offset: 0; }
+.handle { position: absolute; width: calc(var(--unit) * 24); height: calc(var(--unit) * 24); translate: -50% -50%; }
+.handle::after { content: ''; position: absolute; inset: calc(var(--unit) * 7); background: var(--color-active); border: var(--unit) solid var(--color-on-active); }
+.handle-nw { left: 0; top: 0; cursor: nwse-resize; }
+.handle-n { left: 50%; top: 0; cursor: ns-resize; }
+.handle-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.handle-e { left: 100%; top: 50%; cursor: ew-resize; }
+.handle-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.handle-s { left: 50%; top: 100%; cursor: ns-resize; }
+.handle-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.handle-w { left: 0; top: 50%; cursor: ew-resize; }
+
+.hero { background: linear-gradient(90deg, rgb(12 15 21 / 0.88), rgb(12 15 21 / 0.35)), url('/scenes/dusk.svg') center / cover; }
+
+.hud-notices { left: 90px; top: 70px; width: 440px; height: 60px; }
+.hud-quests { left: 1500px; top: 70px; width: 360px; height: 260px; }
+.hud-health { left: 60px; top: 985px; width: 420px; height: 50px; }
+.hud-compass { left: 690px; top: 915px; width: 540px; height: 125px; }
+.hud-action-points { left: 1450px; top: 985px; width: 410px; height: 50px; }
