@@ -12,14 +12,30 @@
 .chat-users { outline: 1px solid #fffbfa; outline-offset: -1px; padding: 2px; font: 20px/25px 'Chat Times'; }
 .chat-user { display: block; transform-origin: 0 0; }
 
-.screen { overflow: hidden; width: min(100%, var(--screen-max-height) * var(--screen-ratio)); aspect-ratio: var(--screen-ratio); margin-inline: auto; background: #000; }
+.screen-space { container-type: inline-size; position: sticky; top: 0; z-index: 10; --screen-max-height: 45dvh; }
+@media (width >= 64rem) {
+  .screen-space { container-type: size; position: static; flex: 1; min-height: 0; display: grid; align-items: center; --screen-max-height: 100cqh; }
+}
+.screen { position: relative; overflow: hidden; width: min(100cqw, var(--screen-max-height) * var(--screen-ratio)); aspect-ratio: var(--screen-ratio); margin-inline: auto; background: #000; }
 .stage { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
 .scene { position: absolute; background: center / cover no-repeat; }
 .scene[data-scene='dusk'] { background-image: url('/scenes/dusk.svg'); }
 .scene[data-scene='day'] { background-image: url('/scenes/day.svg'); }
 .scene[data-scene='plain'] { background-color: #6b7078; }
 
-.hud-part { position: absolute; display: grid; place-items: center; border: 2px dashed rgb(255 255 255 / 0.55); background: rgb(0 0 0 / 0.25); color: #fff; font: 600 22px 'Overpass Variable'; }
+
+.hud { position: absolute; width: 1920px; height: 1080px; fill: #f5f3cb; font: 24px 'Chat Roboto Condensed'; }
+.hud text { paint-order: stroke; stroke: rgb(0 0 0 / 0.6); stroke-width: 3px; }
+.hud .hud-gold { fill: #f2cf67; }
+.hud .hud-red { fill: #f0604f; }
+.hud .hud-dark { fill: rgb(0 0 0 / 0.5); }
+.hud .hud-line { fill: none; stroke: #f5f3cb; stroke-width: 3px; }
+.hud .hud-cut { fill: none; stroke: #1b1b16; stroke-width: 3px; }
+.hud .hud-title { font-size: 28px; font-weight: 700; }
+.hud .hud-label { font-size: 27px; }
+.hud .hud-title, .hud .hud-quest { text-anchor: end; }
+.hud .hud-center, .hud .hud-level { text-anchor: middle; font-weight: 700; }
+.hud .hud-level { fill: #1b1b16; stroke: none; font-size: 20px; }
 
 .chat-frame { position: absolute; cursor: move; touch-action: none; outline: calc(var(--unit) * 2) solid var(--color-active); }
 .chat-frame:focus-visible { outline: calc(var(--unit) * 4) solid var(--color-focus); outline-offset: 0; }
@@ -36,8 +52,3 @@
 
 .hero { background: linear-gradient(90deg, rgb(12 15 21 / 0.88), rgb(12 15 21 / 0.35)), url('/scenes/dusk.svg') center / cover; }
 
-.hud-notices { left: 90px; top: 70px; width: 440px; height: 60px; }
-.hud-quests { left: 1500px; top: 70px; width: 360px; height: 260px; }
-.hud-health { left: 60px; top: 985px; width: 420px; height: 50px; }
-.hud-compass { left: 690px; top: 915px; width: 540px; height: 125px; }
-.hud-action-points { left: 1450px; top: 985px; width: 410px; height: 50px; }

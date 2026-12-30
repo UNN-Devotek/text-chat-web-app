@@ -13,6 +13,10 @@ const TYPES = {
 }
 const RELOAD_CLIENT = "new EventSource('/dev/reload').onmessage = () => location.reload()"
 
+// The pages must work under the policy of the production server.
+const POLICY = /Content-Security-Policy "([^"]+)"/.exec(
+  await readFile(new URL('../deploy/nginx.conf', import.meta.url), 'utf8'))[1]
+
 const browsers = new Set()
 let timer
 watch(SITE, { recursive: true }, () => {
@@ -26,7 +30,7 @@ css.on('exit', code => process.exit(code ?? 1))
 async function send(response, status, path) {
   const body = await readFile(join(SITE, path))
   const type = extname(path)
-  response.writeHead(status, { 'content-type': TYPES[type] ?? 'application/octet-stream', 'cache-control': 'no-store' })
+  response.writeHead(status, { 'content-type': TYPES[type] ?? 'application/octet-stream', 'cache-control': 'no-store', 'content-security-policy': POLICY })
   response.end(type === '.html' ? `${body}<script src="/dev/reload.js"></script>` : body)
 }
 
@@ -39,7 +43,7 @@ createServer(async (request, response) => {
       browsers.add(response)
       return response.on('close', () => browsers.delete(response))
     }
-    await send(response, 200, path.endsWith('/') ? `${path}index.html` : path)
+    await send(response, 200, extname(path) ? path : join(path, 'index.html'))
   } catch {
     await send(response, 404, '404.html')
   }

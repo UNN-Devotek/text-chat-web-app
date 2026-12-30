@@ -1,7 +1,7 @@
 import { FONTS, HOTKEYS, parseValue, SCHEMA } from './schema.js'
 
 const FONT_LABELS = {
-  $TextChatFont: 'Roboto Condensed (standard)', ArialNarrow: 'Arial Narrow', ComicSans: 'Comic Sans', TimesNewRoman: 'Times New Roman',
+  $TextChatFont: 'Roboto Condensed', ArialNarrow: 'Arial Narrow', ComicSans: 'Comic Sans', TimesNewRoman: 'Times New Roman',
 }
 
 const field = (section, key, label, hint) => ({ section, key, label, hint })
@@ -68,7 +68,6 @@ export const GROUPS = {
     field('miscellaneousSettings', 'defaultToGlobalChat', 'Start in Global', 'Also keeps Global visible'),
     field('miscellaneousSettings', 'autoSendEvents', 'Announce events automatically'),
     field('notificationSettings', 'enableChatNoise', 'Sound for messages'),
-    field('notificationSettings', 'enableMentionsNoise', 'Sound for mentions'),
     field('notificationSettings', 'playNoiseOnFocusedTabOnly', 'Sound only for the open tab'),
     field('', 'bridgeMode', 'Bridge mode', 'Hides the chat in the game. For the Text Chat Overlay app'),
   ],
@@ -93,7 +92,7 @@ const CONTROLS = {
     return { inputs: [input], show: value => { input.value = value } }
   },
   decimal({ min, max }) {
-    const input = build('input', { type: 'range', min, max, step: 0.05, className: 'w-32' })
+    const input = build('input', { type: 'range', min, max, step: 0.05, className: 'w-24' })
     const output = build('output', { className: 'w-10 text-right tabular-nums' })
     return {
       inputs: [input], extra: [output],
@@ -119,7 +118,7 @@ const CONTROLS = {
 }
 
 function select(choices) {
-  const input = build('select', { className: 'input w-44' }, ...choices)
+  const input = build('select', { className: 'input' }, ...choices)
   return {
     inputs: [input],
     show: value => {
@@ -133,38 +132,52 @@ function select(choices) {
  * @param {HTMLElement} container
  * @param {(section: string, key: string, value: unknown) => void} onInput called while the player edits
  * @param {() => void} onCommit called when the edit is complete
+ * @param {() => void} onCancel called when the edit ends with an invalid value
  * @returns {(settings: object) => void} shows settings in the fields
  */
-export function createFields(container, fields, onInput, onCommit) {
+export function createFields(container, fields, onInput, onCommit, onCancel) {
   const updates = fields.map(({ section, key, label, hint }) => {
     const rule = SCHEMA[section][key]
     const { inputs, extra = [], show, read } = CONTROLS[rule.type](rule)
     const id = `field-${key}`
     let shown
+    const reset = build('button', { type: 'button', className: 'field-reset', title: 'Reset' })
+    reset.setAttribute('aria-label', `Reset ${label}`)
     const main = inputs.at(-1)
     main.id = id
     inputs.slice(0, -1).forEach(input => input.setAttribute('aria-label', `${label} picker`))
     const description = hint && build('p', { id: `${id}-hint`, className: 'text-sm text-muted' }, hint)
     if (description) main.setAttribute('aria-describedby', description.id)
+    const valueOf = input => parseValue(rule, String(read ? read() : input.value))
     for (const input of inputs) {
       input.addEventListener('input', () => {
-        const value = parseValue(rule, String(read ? read() : input.value))
+        const value = valueOf(input)
         input.setAttribute('aria-invalid', String(value === undefined))
         if (value !== undefined) onInput(section, key, value)
       })
       input.addEventListener('change', () => {
         input.removeAttribute('aria-invalid')
-        onCommit()
+        if (valueOf(input) === undefined) onCancel()
+        else onCommit()
         show(shown)
       })
     }
+    reset.addEventListener('click', event => {
+      onInput(section, key, rule.default)
+      onCommit()
+      inputs.forEach(input => input.removeAttribute('aria-invalid'))
+      show(shown)
+      // The button hides now, so a keyboard user continues in the field.
+      if (event.detail === 0) main.focus()
+    })
     container.append(build('div', { className: 'field' },
       build('div', { className: 'min-w-0' }, build('label', { htmlFor: id }, label), description || ''),
-      build('div', { className: 'flex shrink-0 items-center gap-2' }, ...inputs, ...extra)))
+      build('div', { className: 'flex shrink-0 items-center gap-2' }, reset, ...inputs, ...extra)))
     return settings => {
       shown = settings[section][key]
+      reset.classList.toggle('invisible', shown === rule.default)
       // The player may be in the middle of a number or color code.
-      if (main !== document.activeElement || rule.type === 'decimal') show(shown)
+      if (main !== document.activeElement || !['integer', 'color'].includes(rule.type)) show(shown)
     }
   })
   return settings => updates.forEach(update => update(settings))

@@ -33,6 +33,8 @@
     min-height: 2.5rem; padding-inline: 0.625rem; border: 1px solid var(--color-control);
     border-radius: var(--radius-control); background: var(--color-sunken); color: var(--color-ink);
   }
+  select.input { appearance: none; field-sizing: content; padding-right: 2.25rem; background: var(--color-sunken) url('/chevron.svg') right 0.75rem center / 0.75rem no-repeat; cursor: pointer; }
+  .field select.input { field-sizing: fixed; }
   .input[aria-invalid='true'] { border-color: var(--color-danger); outline-color: var(--color-danger); }
   .swatch { width: 2.5rem; height: 2.5rem; padding: 0.2rem; border: 1px solid var(--color-control); border-radius: var(--radius-control); background: var(--color-sunken); cursor: pointer; }
   .switch { appearance: none; position: relative; width: 2.75rem; height: 1.5rem; border: 1px solid var(--color-control); border-radius: 1rem; background: var(--color-sunken); cursor: pointer; }
@@ -41,6 +43,8 @@
   .switch:checked::before { left: 1.4375rem; background: var(--color-on-active); }
   .check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--spacing-control); cursor: pointer; }
   .field { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; }
+  .field-reset { width: 1.75rem; height: 2.5rem; border-radius: var(--radius-control); background: var(--color-active); mask: url('/reset.svg') center / 1.125rem no-repeat; cursor: pointer; }
+  .field-reset:is(:hover, :focus-visible) { background: var(--color-ink); mask-size: 1.375rem; }
   .group { border-top: 1px solid var(--color-line); }
   .group > summary { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; color: var(--color-ink); font-weight: 600; cursor: pointer; list-style: none; }
   .group > summary::-webkit-details-marker { display: none; }

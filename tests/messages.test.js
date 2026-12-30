@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { defaultSettings } from '../site/scripts/customizer/schema.js'
 import { toSpans } from '../site/scripts/customizer/markup.js'
-import { isVisible, normalize, SAMPLES, splitEmoji, TABS, VIEWER } from '../site/scripts/customizer/messages.js'
+import { channelVisibility, isVisible, normalize, SAMPLES, sendChannel, splitEmoji, TABS, VIEWER } from '../site/scripts/customizer/messages.js'
 
 const texts = markup => toSpans(markup).map(span => span.text).join('')
 
@@ -34,4 +35,12 @@ test('alerts and whispers show in every tab, hidden channels in none', () => {
 test('an emoji code needs spaces around it', () => {
   assert.deepEqual(splitEmoji('hi :wave: a:wave:'), [{ text: 'hi' }, { text: ' ' }, { emoji: '👋' }, { text: ' ' }, { text: 'a:wave:' }])
   assert.deepEqual(splitEmoji(':constructor:'), [{ text: ':constructor:' }])
+})
+
+test('starting in Global keeps Global visible, else a hidden Global sends to Local', () => {
+  const settings = defaultSettings()
+  settings.channelVisibilitySettings.showGlobal = false
+  assert.equal(sendChannel(TABS[0], channelVisibility(settings)).name, 'Global')
+  settings.miscellaneousSettings.defaultToGlobalChat = false
+  assert.equal(sendChannel(TABS[0], channelVisibility(settings)).name, 'Local')
 })

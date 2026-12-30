@@ -1,4 +1,4 @@
-import { SCHEMA, defaultSettings, parseValue } from './schema.js'
+import { defaultSettings, parseValue, SCHEMA } from './schema.js'
 
 const LEGACY_KEYS = { enableRandomNameColors: 'enableNameColors' }
 
@@ -27,7 +27,9 @@ export function parse(text) {
     const header = /^\[(.*)\]$/.exec(line)
     if (header) {
       section = header[1]
-      if (!Object.hasOwn(SCHEMA, section)) report(`Unknown section "${section}"`)
+      if (!Object.hasOwn(SCHEMA, section)) return report(`Unknown section "${section}"`)
+      // The mod uses only the last copy of a repeated section.
+      settings[section] = defaultSettings()[section]
       return
     }
     const separator = line.indexOf('=')
