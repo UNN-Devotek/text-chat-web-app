@@ -1,6 +1,7 @@
 [
   {
     "name": "Fallout 76 (amber)",
+    "version": 1,
     "settings": {
       "chatBoxSettings": {
         "chatBackgroundColor": "0A0907",
@@ -27,6 +28,7 @@
   },
   {
     "name": "Text Chat",
+    "version": 1,
     "settings": {
       "chatBoxSettings": {
         "chatBackgroundColor": "0A0907",
@@ -53,6 +55,7 @@
   },
   {
     "name": "Chevrons",
+    "version": 1,
     "settings": {
       "chatBoxSettings": {
         "chatBackgroundColor": "0A0907",
@@ -79,6 +82,7 @@
   },
   {
     "name": "Shadows",
+    "version": 1,
     "settings": {
       "chatBoxSettings": {
         "chatBackgroundColor": "0A0907",
@@ -105,6 +109,7 @@
   },
   {
     "name": "Vault-Tec Green",
+    "version": 1,
     "settings": {
       "chatBoxSettings": {
         "chatBackgroundColor": "0A0F0A",
@@ -131,6 +136,7 @@
   },
   {
     "name": "Amber",
+    "version": 1,
     "settings": {
       "chatBoxSettings": {
         "chatBackgroundColor": "0F0A00",
@@ -157,6 +163,7 @@
   },
   {
     "name": "White",
+    "version": 1,
     "settings": {
       "chatBoxSettings": {
         "chatBackgroundColor": "0A0A0A",

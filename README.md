@@ -21,7 +21,7 @@ Open http://localhost:8076. The page reloads when a file changes. `WEB_PORT` cha
 
 | Task | Command |
 | --- | --- |
-| Migrate the style presets | `docker compose run --rm --build migrate` |
+| Migrate the themes | `docker compose run --rm --build migrate` |
 | Production image | `docker compose -f compose.prod.yaml up --build` |
 | Checks, with Node.js 24 | `npm ci`, then `npm run lint`, `npm test`, `npm run build` |
 | Download the mod for research | Copy `.env.example` to `.env`, add the key of a Premium account, `npm run mod:fetch` |

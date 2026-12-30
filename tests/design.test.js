@@ -22,11 +22,6 @@ test('invalid parts of a stored design fall back to the default', () => {
   assert.equal(design.settings.chatBoxSettings.chatBoxWidth, 700)
 })
 
-test('every preset contains only valid values', async () => {
-  const presets = JSON.parse(await readFile(new URL('../site/presets.json', import.meta.url), 'utf8'))
-  for (const { name, design } of presets) assert.deepEqual(readDesign(design).settings, design.settings, name)
-})
-
 test('every theme has valid values, applies fully and differs from the others', async () => {
   const themes = JSON.parse(await readFile(new URL('../site/themes.json', import.meta.url), 'utf8'))
   for (const { name, settings } of themes) {
