@@ -1,7 +1,6 @@
-import presets from '../../presets.json' with { type: 'json' }
 import themes from '../../themes.json' with { type: 'json' }
 import { drawChat } from './chatView.js'
-import { applyTheme, CURRENT_VERSION, defaultDesign, hasTheme, isScreenSide, readDesign, SCREEN_LIMITS } from './design.js'
+import { applyTheme, defaultDesign, hasTheme, isScreenSide, readDesign, SCREEN_LIMITS } from './design.js'
 import { makeDraggable, rectToBox } from './dragging.js'
 import { createFields, GROUPS } from './fields.js'
 import { anchorPosition, chatRect, clampPosition, fullRect, STAGE, TAB_HEIGHT, visibleArea } from './geometry.js'
@@ -245,16 +244,6 @@ document.querySelectorAll('[data-anchor]').forEach(button => button.addEventList
   const { settings } = store.value
   placeChat({ ...chatRect(settings), ...anchorPosition(column, row, fullRect(settings), area()) })
   commitPosition()
-}))
-
-byId('presets').append(...presets.map(({ name, design }) => {
-  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'button', textContent: name })
-  button.addEventListener('click', () => {
-    store.replace({ version: CURRENT_VERSION, screen: store.value.screen, settings: readDesign(design).settings })
-    showProblems([])
-    announce(`Applied the style ${name}. Undo brings your design back.`)
-  })
-  return button
 }))
 
 byId('theme').append(...themes.map(({ name }) => new Option(name)))

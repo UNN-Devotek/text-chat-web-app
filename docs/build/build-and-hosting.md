@@ -15,7 +15,7 @@ The planned address is `fo76.dev-land.site`.
 
 | Files | Browser | Cloudflare |
 | --- | --- | --- |
-| Pages, scripts, styles, presets | Asks the server each time | 5 minutes |
+| Pages, scripts, styles, themes | Asks the server each time | 5 minutes |
 | `/fonts/`, `/scenes/` | 30 days | 30 days |
 
 - Cloudflare does not cache pages by default. Add a cache rule for the host with `Eligible for cache` and the TTL of the origin.
