@@ -98,7 +98,7 @@ export const defaultSettings = () => mapSchema(field => field.default)
 const NUMBER = { integer: /^[+-]?\d+$/, decimal: /^[+-]?(\d+\.?\d*|\.\d+)$/ }
 
 const PARSERS = {
-  boolean: text => ({ true: true, false: false })[text],
+  boolean: text => (text === 'true' ? true : text === 'false' ? false : undefined),
   integer: parseNumber,
   decimal: parseNumber,
   color: text => {
@@ -114,7 +114,8 @@ const PARSERS = {
 }
 
 function parseNumber(text, { type, min, max }) {
-  const value = NUMBER[type].test(text) ? Number(text) : NaN
+  // Four digits keep tiny values out of the exponent form, which the file does not allow.
+  const value = NUMBER[type].test(text) ? Number(Number(text).toFixed(4)) : NaN
   return value >= min && value <= max ? value : undefined
 }
 

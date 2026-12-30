@@ -1,6 +1,7 @@
 import presets from '../../presets.json' with { type: 'json' }
+import themes from '../../themes.json' with { type: 'json' }
 import { drawChat } from './chatView.js'
-import { CURRENT_VERSION, defaultDesign, isScreenSide, readDesign, SCREEN_LIMITS } from './design.js'
+import { applyTheme, CURRENT_VERSION, defaultDesign, hasTheme, isScreenSide, readDesign, SCREEN_LIMITS } from './design.js'
 import { makeDraggable, rectToBox } from './dragging.js'
 import { createFields, GROUPS } from './fields.js'
 import { anchorPosition, chatRect, clampPosition, fullRect, STAGE, TAB_HEIGHT, visibleArea } from './geometry.js'
@@ -21,6 +22,8 @@ const status = byId('status')
 
 const view = { tab: 0, open: true, closeUp: false }
 let customScene = null
+// A moving camera would change the scale under the pointer.
+let dragCamera = null
 
 function loadDesign() {
   try {
@@ -40,11 +43,17 @@ function saveDesign(design) {
   }
 }
 
+function showProblems(problems) {
+  byId('import-problems').replaceChildren(...problems.map(({ line, message }) =>
+    Object.assign(document.createElement('li'), { textContent: `Line ${line}: ${message}` })))
+}
+
 const announce = message => { status.textContent = message }
 const area = () => visibleArea(store.value.screen)
 
 /** Shows the whole screen, or enlarges the part around the chat. */
 function camera() {
+  if (dragCamera) return dragCamera
   const visible = area()
   const whole = { scale: screenBox.clientWidth / visible.width, x: visible.left, y: visible.top }
   if (!view.closeUp) return whole
@@ -69,6 +78,7 @@ function drawScreen() {
     left: `${visible.left}px`, top: `${visible.top}px`, width: `${visible.width}px`, height: `${visible.height}px`,
   })
   drawChat(chat, settings, view)
+  byId('tab').disabled = !settings.chatBoxTabSettings.showChatBoxTabs
   const rect = chatRect(settings)
   Object.assign(frame.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: `${rect.height}px` })
   // Handles keep their size on the page at every zoom.
@@ -98,12 +108,13 @@ function showWarnings(design) {
     Object.assign(document.createElement('li'), { textContent: text })))
 }
 
-function showResolution({ width, height }) {
+function showResolution() {
+  const { width, height } = store.value.screen
   const select = byId('resolution')
   const known = [...select.options].find(option => option.value === `${width}x${height}`)
   select.value = known?.value ?? 'custom'
   for (const [id, value] of [['screen-width', width], ['screen-height', height]]) {
-    if (byId(id) !== document.activeElement) byId(id).value = value
+    byId(id).value = value
   }
 }
 
@@ -111,7 +122,8 @@ function render(design) {
   drawScreen()
   updateFields.forEach(update => update(design.settings))
   showWarnings(design)
-  showResolution(design.screen)
+  showResolution()
+  byId('theme').value = themes.find(({ settings }) => hasTheme(design.settings, settings))?.name ?? ''
   byId('output').value = serialize(design.settings)
   byId('undo').disabled = !store.canUndo
   byId('redo').disabled = !store.canRedo
@@ -133,13 +145,21 @@ function commitPosition() {
 }
 
 const updateFields = Object.entries(GROUPS).map(([group, fields]) => createFields(
-  document.querySelector(`[data-fields="${group}"]`), fields,
-  (section, key, value) => store.change(withValues(section, { [key]: value })), store.commit))
+  document.querySelector(`[data-fields="${group}"]`), fields, {
+    onInput: (section, key, value) => store.change(withValues(section, { [key]: value })),
+    onCommit: store.commit,
+    onCancel: store.cancel,
+  }))
 
 makeDraggable(frame, {
   settings: () => store.value.settings,
   area,
   pixelsPerUnit: () => camera().scale,
+  begin: () => { dragCamera = camera() },
+  end: () => {
+    dragCamera = null
+    drawScreen()
+  },
   move: placeChat,
   commit: commitPosition,
   cancel: store.cancel,
@@ -158,6 +178,7 @@ function selectTab(index) {
 
 function setScreen(width, height) {
   if (!isScreenSide(width) || !isScreenSide(height)) {
+    showResolution()
     return announce(`Use a width and height from ${SCREEN_LIMITS.min} to ${SCREEN_LIMITS.max}.`)
   }
   const { settings } = store.value
@@ -176,7 +197,7 @@ byId('close-up').addEventListener('change', event => {
   view.closeUp = event.target.checked
   drawScreen()
 })
-byId('show-hud').addEventListener('change', event => { byId('hud').hidden = !event.target.checked })
+byId('show-hud').addEventListener('change', event => { byId('hud').toggleAttribute('hidden', !event.target.checked) })
 
 byId('resolution').addEventListener('change', ({ target }) => {
   if (target.value === 'custom') return byId('screen-width').focus()
@@ -193,6 +214,7 @@ byId('background').addEventListener('change', ({ target }) => {
   }
   showScene(target.value)
 })
+byId('scene-pick').addEventListener('click', () => byId('scene-file').click())
 byId('scene-file').addEventListener('change', async ({ target }) => {
   const [file] = target.files
   target.value = ''
@@ -215,6 +237,7 @@ function showScene(name) {
   scene.dataset.scene = name
   scene.style.backgroundImage = name === 'custom' ? `url("${customScene}")` : ''
   byId('background').value = name
+  byId('scene-pick').hidden = name !== 'custom'
 }
 
 document.querySelectorAll('[data-anchor]').forEach(button => button.addEventListener('click', () => {
@@ -228,15 +251,24 @@ byId('presets').append(...presets.map(({ name, design }) => {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'button', textContent: name })
   button.addEventListener('click', () => {
     store.replace({ version: CURRENT_VERSION, screen: store.value.screen, settings: readDesign(design).settings })
+    showProblems([])
     announce(`Applied the style ${name}. Undo brings your design back.`)
   })
   return button
 }))
 
+byId('theme').append(...themes.map(({ name }) => new Option(name)))
+byId('theme').addEventListener('change', ({ target }) => {
+  const { settings } = themes.find(({ name }) => name === target.value)
+  store.replace({ ...store.value, settings: applyTheme(store.value.settings, settings) })
+  announce(`Applied the colors of ${target.value}. Position, size and channels stay.`)
+})
+
 byId('undo').addEventListener('click', store.undo)
 byId('redo').addEventListener('click', store.redo)
 byId('reset').addEventListener('click', () => {
   store.replace({ ...defaultDesign(), screen: store.value.screen })
+  showProblems([])
   announce('Back to the standard settings of the mod. Undo brings your design back.')
 })
 document.addEventListener('keydown', event => {
@@ -270,10 +302,10 @@ byId('import-file').addEventListener('change', async ({ target }) => {
   const [file] = target.files
   target.value = ''
   if (!file) return
-  const { settings, found, problems } = file.size > LARGEST_INI
-    ? { found: 0, problems: [] } : parse(await file.text())
-  byId('import-problems').replaceChildren(...problems.map(({ line, message }) =>
-    Object.assign(document.createElement('li'), { textContent: `Line ${line}: ${message}` })))
+  showProblems([])
+  if (file.size > LARGEST_INI) return announce('This file is too large for a chatmod.ini.')
+  const { settings, found, problems } = parse(await file.text())
+  showProblems(problems)
   if (!found) return announce('This file has no settings of the chat mod.')
   store.replace({ ...store.value, settings })
   announce(problems.length

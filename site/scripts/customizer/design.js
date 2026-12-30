@@ -34,3 +34,9 @@ export function readDesign(stored) {
       parseValue(field, design.settings?.[section]?.[key] ?? '') ?? field.default),
   }
 }
+
+/** A theme holds only the settings that it changes. */
+export const applyTheme = (settings, theme) => mapSchema((_, section, key) => theme[section]?.[key] ?? settings[section][key])
+
+export const hasTheme = (settings, theme) => Object.entries(theme).every(([section, values]) =>
+  Object.entries(values).every(([key, value]) => settings[section][key] === value))

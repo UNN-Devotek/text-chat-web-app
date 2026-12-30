@@ -1,6 +1,6 @@
 import { chatRect, ENTRY_HEIGHT, TAB_HEIGHT, userListRect } from './geometry.js'
 import {
-  CHANNELS, isVisible, normalize, PLAYERS_ON_SERVER, SAMPLES, SERVER_TAB, splitEmoji, TABS, VIEWER,
+  channelVisibility, isVisible, normalize, PLAYERS_ON_SERVER, SAMPLES, sendChannel, SERVER_TAB, splitEmoji, TABS, VIEWER,
 } from './messages.js'
 
 /** Preview family and line height factor (ascent plus descent) of each font of the mod. */
@@ -85,8 +85,11 @@ function messageLine(message, settings) {
   return line
 }
 
-function tabRow(settings, activeTab) {
-  const { chatBoxTabSettings: style, channelVisibilitySettings: visibility } = settings
+function tabRow(settings, activeTab, open) {
+  const { chatBoxTabSettings: style } = settings
+  const visibility = channelVisibility(settings)
+  // The mod dims TRADE only once the player types.
+  const dimmed = { GLOBAL: !visibility.showGlobal, TRADE: !visibility.showTrade && open }
   const width = settings.chatBoxSettings.chatBoxWidth / TABS.length
   return TABS.flatMap(({ label }, index) => {
     const rect = { x: index * width, y: 0, width, height: TAB_HEIGHT }
@@ -95,7 +98,7 @@ function tabRow(settings, activeTab) {
     setFont(text, style.chatBoxTabFont, 16)
     text.style.lineHeight = `${TAB_HEIGHT}px`
     text.style.color = `#${style.chatBoxTabTextColor}`
-    if (label === 'GLOBAL' && !visibility.showGlobal) text.style.opacity = HIDDEN_CHANNEL_ALPHA
+    if (dimmed[label]) text.style.opacity = HIDDEN_CHANNEL_ALPHA
     return [backdrop(rect, color, style.chatBoxTabColorOpacity), text]
   })
 }
@@ -109,8 +112,9 @@ function messageArea(settings, activeTab) {
   // The mod scrolls by whole lines, so a cut line never shows.
   const lines = Math.max(1, Math.floor((box.chatBoxHeight - 2 * GUTTER) / lineHeight))
   area.style.height = `${lines * lineHeight + GUTTER}px`
+  const visibility = channelVisibility(settings)
   area.append(...MESSAGES
-    .filter(message => isVisible(message, TABS[activeTab], settings.channelVisibilitySettings))
+    .filter(message => isVisible(message, TABS[activeTab], visibility))
     .map(message => messageLine(message, settings)))
   return area
 }
@@ -119,7 +123,7 @@ function entryBox(settings, activeTab) {
   const { chatEntryBoxSettings: style, chatBoxSettings: box, fontSettings } = settings
   const y = TAB_HEIGHT + box.chatBoxHeight
   const width = box.chatBoxWidth
-  const channel = CHANNELS[TABS[activeTab].sendsTo]
+  const channel = sendChannel(TABS[activeTab], channelVisibility(settings))
   const indicator = place(element('chat-part chat-indicator', channel.short), { x: 0, y, width: 30, height: ENTRY_HEIGHT })
   indicator.style.background = `#${fontSettings[channel.colorKey]}`
   const draft = place(element('chat-part chat-draft', DRAFT), { x: 30, y, width: Math.max(0, width - 84), height: ENTRY_HEIGHT })
@@ -142,11 +146,13 @@ function userList(settings) {
 }
 
 /** Draws the chat into the container in stage units. */
-export function drawChat(container, settings, { tab, open }) {
+export function drawChat(container, settings, { tab: selectedTab, open }) {
   const { chatBoxSettings: box, chatBoxTabSettings, userListSettings } = settings
+  // Without tabs the mod stays on ALL.
+  const tab = chatBoxTabSettings.showChatBoxTabs ? selectedTab : 0
   place(container, chatRect(settings))
   const parts = []
-  if (chatBoxTabSettings.showChatBoxTabs) parts.push(...tabRow(settings, tab))
+  if (chatBoxTabSettings.showChatBoxTabs) parts.push(...tabRow(settings, tab, open))
   if (box.chatBackground) {
     parts.push(backdrop({ x: 0, y: TAB_HEIGHT, width: box.chatBoxWidth, height: box.chatBoxHeight },
       box.chatBackgroundColor, box.chatBackgroundOpacity))

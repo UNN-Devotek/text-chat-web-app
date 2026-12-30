@@ -52,6 +52,16 @@ export function normalize(wire, viewer) {
   }
 }
 
+/** "Start in Global" switches the channel on in the game. */
+export const channelVisibility = ({ channelVisibilitySettings, miscellaneousSettings }) => ({
+  ...channelVisibilitySettings,
+  showGlobal: channelVisibilitySettings.showGlobal || miscellaneousSettings.defaultToGlobalChat,
+})
+
+/** Channel that the entry box sends to. */
+export const sendChannel = (tab, visibility) =>
+  CHANNELS[tab === TABS[0] && !visibility.showGlobal ? LOCAL : tab.sendsTo]
+
 export const isVisible = (message, tab, visibility) =>
   tab.channels.includes(CHANNELS.indexOf(message.channel)) && visibility[message.channel.visibilityKey] !== false
 

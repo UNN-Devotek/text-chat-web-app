@@ -1,4 +1,5 @@
 import { chatRect, clampPosition, ENTRY_HEIGHT, resizeRect, TAB_HEIGHT } from './geometry.js'
+import { SCHEMA } from './schema.js'
 
 const FRAME_EXTRA = TAB_HEIGHT + ENTRY_HEIGHT
 const SMALLEST = { minWidth: 200, minHeight: FRAME_EXTRA + 30 }
@@ -13,6 +14,8 @@ const CLICK_DISTANCE = 4
  * @param {() => object} target.settings
  * @param {() => object} target.area visible stage area
  * @param {() => number} target.pixelsPerUnit
+ * @param {() => void} target.begin called before a pointer drag
+ * @param {() => void} target.end called after a pointer drag, before commit, cancel or click
  * @param {(rect: object) => void} target.move
  * @param {() => void} target.commit
  * @param {() => void} target.cancel
@@ -41,6 +44,7 @@ export function makeDraggable(frame, target) {
   frame.addEventListener('pointerdown', event => {
     if (event.button !== 0 || drag) return
     frame.setPointerCapture(event.pointerId)
+    target.begin()
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, edges: event.target.dataset.edges, start: chatRect(target.settings()), moved: false }
   })
   frame.addEventListener('pointermove', event => {
@@ -53,14 +57,17 @@ export function makeDraggable(frame, target) {
   frame.addEventListener('pointerup', event => {
     if (event.pointerId !== drag?.id) return
     const { moved } = drag
-    drag = null
-    if (moved) return target.commit()
     const bounds = frame.getBoundingClientRect()
-    target.click((event.clientX - bounds.left) / target.pixelsPerUnit(), (event.clientY - bounds.top) / target.pixelsPerUnit())
+    const scale = target.pixelsPerUnit()
+    drag = null
+    target.end()
+    if (moved) target.commit()
+    else target.click((event.clientX - bounds.left) / scale, (event.clientY - bounds.top) / scale)
   })
   const abort = () => {
     if (!drag) return
     drag = null
+    target.end()
     target.cancel()
   }
   frame.addEventListener('pointercancel', abort)
@@ -79,9 +86,12 @@ export function makeDraggable(frame, target) {
 }
 
 /** Settings of a chat rectangle that includes tabs and entry box. */
-export const rectToBox = ({ x, y, width, height }) => ({
+export const rectToBox = ({ x, y, width, height }) => Object.fromEntries(Object.entries({
   'chatBoxLocation-X-Coordinate': x,
   'chatBoxLocation-Y-Coordinate': y,
   chatBoxWidth: width,
   chatBoxHeight: height - FRAME_EXTRA,
-})
+}).map(([key, value]) => {
+  const { min, max } = SCHEMA.chatBoxSettings[key]
+  return [key, Math.max(min, Math.min(value, max))]
+}))

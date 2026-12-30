@@ -22,6 +22,8 @@ Positions are relative to the chat location. W is `chatBoxWidth`, H is `chatBoxH
 
 - Without tabs the space above the messages stays empty.
 - The user list shows on the Server tab, or on every tab if tabs are off.
+- `defaultToGlobalChat` switches `showGlobal` on.
+- The label of a hidden Global tab is dimmed, the label of a hidden Trade tab only after the player opens the entry box.
 - The entry box shows only while the player types.
 - `chatBackgroundColor` also colors the user list. `chatBoxTabTextColor` also colors its text.
 - The view shows whole lines and ends at the newest message.
@@ -46,6 +48,7 @@ It uses an installed Arial, Arial Narrow, Calibri, Comic Sans, Georgia, Times Ne
 - Names of sections and keys are case-sensitive. Comments start with `;` or `#` and need their own line.
 - Colors have three or six hexadecimal digits, with or without `#`. The tool writes six digits without `#`.
 - Booleans are `true` or `false`. Whole numbers have no decimal point.
+- Of a repeated section the mod uses only the last copy.
 - With one invalid value the mod uses the defaults for the whole file.
 
 `schema.js` lists all keys with their defaults.

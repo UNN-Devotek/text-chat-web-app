@@ -23,13 +23,24 @@ test('a value that the mod could reject keeps the default and is reported', () =
   const { settings, problems } = parse([
     '\uFEFF; comment', '[chatBoxSettings]', 'chatBoxWidth = 510.5', 'chatBackgroundColor = #3g3g3g', 'chatBackground = True',
     'chatBackgroundOpacity = 2', '[miscellaneousSettings]', 'openChatKey = f10', 'constructor = 1',
+    '[channelVisibilitySettings]', 'showEvent = constructor', 'showTrade = __proto__',
   ].join('\n'))
   assert.deepEqual(settings, defaultSettings())
-  assert.deepEqual(problems.map(({ line }) => line), [3, 4, 5, 6, 8, 9])
+  assert.deepEqual(problems.map(({ line }) => line), [3, 4, 5, 6, 8, 9, 11, 12])
 })
 
 test('reads short colors, a leading # and the old name color key', () => {
   const { settings } = parse('[fontSettings]\nalertColor=#abc\n[miscellaneousSettings]\nenableRandomNameColors = true')
   assert.equal(settings.fontSettings.alertColor, 'AABBCC')
   assert.equal(settings.miscellaneousSettings.enableNameColors, true)
+})
+
+test('a tiny opacity is not written in exponent form', () => {
+  const { settings } = parse('[chatBoxSettings]\nchatBackgroundOpacity = 0.0000001')
+  assert.match(serialize(settings), /chatBackgroundOpacity = 0\r\n/)
+})
+
+test('only the last copy of a repeated section counts', () => {
+  const { settings } = parse('[emojiSettings]\nemojiScale = 9\n[emojiSettings]\nshowEmojis = false')
+  assert.deepEqual(settings.emojiSettings, { emojiScale: 4, showEmojis: false })
 })
