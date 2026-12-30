@@ -9,7 +9,7 @@ Compose copies changed files into the container. A change of `package-lock.json`
 
 `compose.prod.yaml` builds an nginx image with the finished site. The container listens on port 8080 and publishes no port.
 The reverse proxy of the host must forward the domain to it. The site needs no environment variables, secrets or volumes.
-The planned address is `fo76.dev-land.site`.
+The site runs at https://fo76.dev-land.site. A merge into `dev` deploys it.
 
 ## Caching
 
