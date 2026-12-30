@@ -1,6 +1,7 @@
 import presets from '../../presets.json' with { type: 'json' }
+import themes from '../../themes.json' with { type: 'json' }
 import { drawChat } from './chatView.js'
-import { CURRENT_VERSION, defaultDesign, isScreenSide, readDesign, SCREEN_LIMITS } from './design.js'
+import { applyTheme, CURRENT_VERSION, defaultDesign, hasTheme, isScreenSide, readDesign, SCREEN_LIMITS } from './design.js'
 import { makeDraggable, rectToBox } from './dragging.js'
 import { createFields, GROUPS } from './fields.js'
 import { anchorPosition, chatRect, clampPosition, fullRect, STAGE, TAB_HEIGHT, visibleArea } from './geometry.js'
@@ -122,6 +123,7 @@ function render(design) {
   updateFields.forEach(update => update(design.settings))
   showWarnings(design)
   showResolution()
+  byId('theme').value = themes.find(({ settings }) => hasTheme(design.settings, settings))?.name ?? ''
   byId('output').value = serialize(design.settings)
   byId('undo').disabled = !store.canUndo
   byId('redo').disabled = !store.canRedo
@@ -143,8 +145,11 @@ function commitPosition() {
 }
 
 const updateFields = Object.entries(GROUPS).map(([group, fields]) => createFields(
-  document.querySelector(`[data-fields="${group}"]`), fields,
-  (section, key, value) => store.change(withValues(section, { [key]: value })), store.commit, store.cancel))
+  document.querySelector(`[data-fields="${group}"]`), fields, {
+    onInput: (section, key, value) => store.change(withValues(section, { [key]: value })),
+    onCommit: store.commit,
+    onCancel: store.cancel,
+  }))
 
 makeDraggable(frame, {
   settings: () => store.value.settings,
@@ -251,6 +256,13 @@ byId('presets').append(...presets.map(({ name, design }) => {
   })
   return button
 }))
+
+byId('theme').append(...themes.map(({ name }) => new Option(name)))
+byId('theme').addEventListener('change', ({ target }) => {
+  const { settings } = themes.find(({ name }) => name === target.value)
+  store.replace({ ...store.value, settings: applyTheme(store.value.settings, settings) })
+  announce(`Applied the colors of ${target.value}. Position, size and channels stay.`)
+})
 
 byId('undo').addEventListener('click', store.undo)
 byId('redo').addEventListener('click', store.redo)

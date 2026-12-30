@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { defaultDesign, migrate, readDesign } from '../site/scripts/customizer/design.js'
+import { applyTheme, defaultDesign, hasTheme, migrate, readDesign } from '../site/scripts/customizer/design.js'
 import { createStore } from '../site/scripts/customizer/store.js'
 
 test('migrations run in order from the version of the design', () => {
@@ -25,6 +25,15 @@ test('invalid parts of a stored design fall back to the default', () => {
 test('every preset contains only valid values', async () => {
   const presets = JSON.parse(await readFile(new URL('../site/presets.json', import.meta.url), 'utf8'))
   for (const { name, design } of presets) assert.deepEqual(readDesign(design).settings, design.settings, name)
+})
+
+test('every theme has valid values, applies fully and differs from the others', async () => {
+  const themes = JSON.parse(await readFile(new URL('../site/themes.json', import.meta.url), 'utf8'))
+  for (const { name, settings } of themes) {
+    const design = { ...defaultDesign(), settings: applyTheme(defaultDesign().settings, settings) }
+    assert.deepEqual(readDesign(design), design, name)
+    assert.deepEqual(themes.filter(other => hasTheme(design.settings, other.settings)).map(other => other.name), [name])
+  }
 })
 
 test('live steps of one edit are one undo step', () => {

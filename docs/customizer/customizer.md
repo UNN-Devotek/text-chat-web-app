@@ -22,10 +22,18 @@
 | Alt and arrow keys | Resize |
 | Escape while dragging | Cancels |
 | Position buttons | Place the chat with its user list at an edge, a corner or the center |
-| Reset button of a setting | Returns to the default of the mod. It shows only while the value differs |
+| Switch next to a channel color | Shows or hides the channel. The mod has it only for Global, Trade, Event and Whisper. The switch of Mentions turns the highlight off |
+| Reset button of a setting | Returns the row to the default of the mod. It shows only while the value differs |
 | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | Undo and redo. One edit is one step, up to 100 steps |
 
 The entry box and the user list have no own position in the mod.
+
+## Styles
+
+- A style button replaces all settings, except the screen.
+- `Overlay theme` applies the colors of a theme of the Text Chat Overlay: background, tabs, entry box, user list and mentions. Position, size, fonts and channel colors stay.
+- The themes Text Chat, Chevrons and Shadows have gradients in the overlay. Here they use single colors from those gradients.
+- `site/themes.json` holds the values. Update it if the overlay changes a theme.
 
 ## Files
 

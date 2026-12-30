@@ -1,0 +1,184 @@
+[
+  {
+    "name": "Fallout 76 (amber)",
+    "settings": {
+      "chatBoxSettings": {
+        "chatBackgroundColor": "0A0907",
+        "chatBackgroundOpacity": 0.9
+      },
+      "chatBoxTabSettings": {
+        "chatBoxTabColorFocused": "524421",
+        "chatBoxTabColorUnfocused": "120F0B",
+        "chatBoxTabTextColor": "F5CB5B",
+        "chatBoxTabColorOpacity": 0.95
+      },
+      "chatEntryBoxSettings": {
+        "chatEntryBackgroundColor": "1A1610",
+        "chatEntryFontColor": "FAF4DA",
+        "chatEntryOpacity": 0.9
+      },
+      "userListSettings": {
+        "userListOpacity": 0.9
+      },
+      "fontSettings": {
+        "mentionsColor": "F5CB5B"
+      }
+    }
+  },
+  {
+    "name": "Text Chat",
+    "settings": {
+      "chatBoxSettings": {
+        "chatBackgroundColor": "0A0907",
+        "chatBackgroundOpacity": 0.9
+      },
+      "chatBoxTabSettings": {
+        "chatBoxTabColorFocused": "3B2716",
+        "chatBoxTabColorUnfocused": "120F0B",
+        "chatBoxTabTextColor": "FFD264",
+        "chatBoxTabColorOpacity": 0.95
+      },
+      "chatEntryBoxSettings": {
+        "chatEntryBackgroundColor": "1A1610",
+        "chatEntryFontColor": "EFE524",
+        "chatEntryOpacity": 0.9
+      },
+      "userListSettings": {
+        "userListOpacity": 0.9
+      },
+      "fontSettings": {
+        "mentionsColor": "F28917"
+      }
+    }
+  },
+  {
+    "name": "Chevrons",
+    "settings": {
+      "chatBoxSettings": {
+        "chatBackgroundColor": "0A0907",
+        "chatBackgroundOpacity": 0.9
+      },
+      "chatBoxTabSettings": {
+        "chatBoxTabColorFocused": "513C40",
+        "chatBoxTabColorUnfocused": "120F0B",
+        "chatBoxTabTextColor": "7BCCE5",
+        "chatBoxTabColorOpacity": 0.95
+      },
+      "chatEntryBoxSettings": {
+        "chatEntryBackgroundColor": "1A1610",
+        "chatEntryFontColor": "FFFFFF",
+        "chatEntryOpacity": 0.9
+      },
+      "userListSettings": {
+        "userListOpacity": 0.9
+      },
+      "fontSettings": {
+        "mentionsColor": "F4AEC8"
+      }
+    }
+  },
+  {
+    "name": "Shadows",
+    "settings": {
+      "chatBoxSettings": {
+        "chatBackgroundColor": "0A0907",
+        "chatBackgroundOpacity": 0.9
+      },
+      "chatBoxTabSettings": {
+        "chatBoxTabColorFocused": "491A44",
+        "chatBoxTabColorUnfocused": "120F0B",
+        "chatBoxTabTextColor": "1DAE85",
+        "chatBoxTabColorOpacity": 0.95
+      },
+      "chatEntryBoxSettings": {
+        "chatEntryBackgroundColor": "1A1610",
+        "chatEntryFontColor": "FAF4DA",
+        "chatEntryOpacity": 0.9
+      },
+      "userListSettings": {
+        "userListOpacity": 0.9
+      },
+      "fontSettings": {
+        "mentionsColor": "D635D8"
+      }
+    }
+  },
+  {
+    "name": "Vault-Tec Green",
+    "settings": {
+      "chatBoxSettings": {
+        "chatBackgroundColor": "0A0F0A",
+        "chatBackgroundOpacity": 0.9
+      },
+      "chatBoxTabSettings": {
+        "chatBoxTabColorFocused": "0F5624",
+        "chatBoxTabColorUnfocused": "0C140C",
+        "chatBoxTabTextColor": "18FF62",
+        "chatBoxTabColorOpacity": 0.95
+      },
+      "chatEntryBoxSettings": {
+        "chatEntryBackgroundColor": "101C10",
+        "chatEntryFontColor": "18FF62",
+        "chatEntryOpacity": 0.9
+      },
+      "userListSettings": {
+        "userListOpacity": 0.9
+      },
+      "fontSettings": {
+        "mentionsColor": "18FF62"
+      }
+    }
+  },
+  {
+    "name": "Amber",
+    "settings": {
+      "chatBoxSettings": {
+        "chatBackgroundColor": "0F0A00",
+        "chatBackgroundOpacity": 0.9
+      },
+      "chatBoxTabSettings": {
+        "chatBoxTabColorFocused": "573C03",
+        "chatBoxTabColorUnfocused": "160F04",
+        "chatBoxTabTextColor": "FFB000",
+        "chatBoxTabColorOpacity": 0.95
+      },
+      "chatEntryBoxSettings": {
+        "chatEntryBackgroundColor": "1E1506",
+        "chatEntryFontColor": "FFB000",
+        "chatEntryOpacity": 0.9
+      },
+      "userListSettings": {
+        "userListOpacity": 0.9
+      },
+      "fontSettings": {
+        "mentionsColor": "FFB000"
+      }
+    }
+  },
+  {
+    "name": "White",
+    "settings": {
+      "chatBoxSettings": {
+        "chatBackgroundColor": "0A0A0A",
+        "chatBackgroundOpacity": 0.9
+      },
+      "chatBoxTabSettings": {
+        "chatBoxTabColorFocused": "505050",
+        "chatBoxTabColorUnfocused": "121212",
+        "chatBoxTabTextColor": "F0F0F0",
+        "chatBoxTabColorOpacity": 0.95
+      },
+      "chatEntryBoxSettings": {
+        "chatEntryBackgroundColor": "1A1A1A",
+        "chatEntryFontColor": "F0F0F0",
+        "chatEntryOpacity": 0.9
+      },
+      "userListSettings": {
+        "userListOpacity": 0.9
+      },
+      "fontSettings": {
+        "mentionsColor": "F0F0F0"
+      }
+    }
+  }
+]

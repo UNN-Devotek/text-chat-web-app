@@ -5,10 +5,9 @@ const FONT_LABELS = {
 }
 
 const field = (section, key, label, hint) => ({ section, key, label, hint })
-const channel = (name, colorKey, visibilityKey) => [
-  field('fontSettings', colorKey, name),
-  ...(visibilityKey ? [field('channelVisibilitySettings', visibilityKey, `Show ${name}`)] : []),
-]
+/** A color with a switch on its right. Without a switch the place stays empty, so that the colors line up. */
+const channel = (label, colorKey, toggle = null) => ({ ...field('fontSettings', colorKey, label), toggle })
+const visibility = (key, name) => field('channelVisibilitySettings', key, `Show ${name}`)
 
 /** Settings that the mod stores but does not use are not listed. The file still contains them. */
 export const GROUPS = {
@@ -50,17 +49,16 @@ export const GROUPS = {
     field('userListSettings', 'userListOpacity', 'Opacity'),
   ],
   channels: [
-    ...channel('Global', 'globalColor', 'showGlobal'),
-    ...channel('Trade', 'tradeColor', 'showTrade'),
-    ...channel('Event', 'eventColor', 'showEvent'),
-    ...channel('Whisper', 'whisperColor', 'showWhispers'),
-    ...channel('Server', 'serverColor'),
-    ...channel('Local', 'localColor'),
-    ...channel('Party', 'partyColor'),
-    ...channel('Clan', 'clanColor'),
-    ...channel('Alert', 'alertColor'),
-    field('fontSettings', 'mentionsColor', 'Mention of your name'),
-    field('notificationSettings', 'enableMentions', 'Highlight mentions'),
+    channel('Global', 'globalColor', visibility('showGlobal', 'Global')),
+    channel('Trade', 'tradeColor', visibility('showTrade', 'Trade')),
+    channel('Event', 'eventColor', visibility('showEvent', 'Event')),
+    channel('Whisper', 'whisperColor', visibility('showWhispers', 'Whisper')),
+    channel('Server', 'serverColor'),
+    channel('Local', 'localColor'),
+    channel('Party', 'partyColor'),
+    channel('Clan', 'clanColor'),
+    channel('Alert', 'alertColor'),
+    channel('Mentions', 'mentionsColor', field('notificationSettings', 'enableMentions', 'Highlight mentions')),
   ],
   behavior: [
     field('miscellaneousSettings', 'openChatKey', 'Key that opens chat'),
@@ -128,57 +126,92 @@ function select(choices) {
   }
 }
 
-/**
- * @param {HTMLElement} container
- * @param {(section: string, key: string, value: unknown) => void} onInput called while the player edits
- * @param {() => void} onCommit called when the edit is complete
- * @param {() => void} onCancel called when the edit ends with an invalid value
- * @returns {(settings: object) => void} shows settings in the fields
- */
-export function createFields(container, fields, onInput, onCommit, onCancel) {
-  const updates = fields.map(({ section, key, label, hint }) => {
-    const rule = SCHEMA[section][key]
-    const { inputs, extra = [], show, read } = CONTROLS[rule.type](rule)
-    const id = `field-${key}`
-    let shown
-    const reset = build('button', { type: 'button', className: 'field-reset', title: 'Reset' })
-    reset.setAttribute('aria-label', `Reset ${label}`)
-    const main = inputs.at(-1)
-    main.id = id
-    inputs.slice(0, -1).forEach(input => input.setAttribute('aria-label', `${label} picker`))
-    const description = hint && build('p', { id: `${id}-hint`, className: 'text-sm text-muted' }, hint)
-    if (description) main.setAttribute('aria-describedby', description.id)
-    const valueOf = input => parseValue(rule, String(read ? read() : input.value))
-    for (const input of inputs) {
-      input.addEventListener('input', () => {
-        const value = valueOf(input)
-        input.setAttribute('aria-invalid', String(value === undefined))
-        if (value !== undefined) onInput(section, key, value)
-      })
-      input.addEventListener('change', () => {
-        input.removeAttribute('aria-invalid')
-        if (valueOf(input) === undefined) onCancel()
-        else onCommit()
-        show(shown)
-      })
-    }
-    reset.addEventListener('click', event => {
+/** Connects the control of one setting. */
+function createSetting({ section, key }, { onInput, onCommit, onCancel }) {
+  const rule = SCHEMA[section][key]
+  const { inputs, extra = [], show, read } = CONTROLS[rule.type](rule)
+  const main = inputs.at(-1)
+  const valueOf = input => parseValue(rule, String(read ? read() : input.value))
+  let shown
+  main.id = `field-${key}`
+  for (const input of inputs) {
+    input.addEventListener('input', () => {
+      const value = valueOf(input)
+      input.setAttribute('aria-invalid', String(value === undefined))
+      if (value !== undefined) onInput(section, key, value)
+    })
+    input.addEventListener('change', () => {
+      input.removeAttribute('aria-invalid')
+      if (valueOf(input) === undefined) onCancel()
+      else onCommit()
+      show(shown)
+    })
+  }
+  return {
+    main,
+    pickers: inputs.slice(0, -1),
+    nodes: [...inputs, ...extra],
+    isDefault: () => shown === rule.default,
+    reset() {
       onInput(section, key, rule.default)
-      onCommit()
       inputs.forEach(input => input.removeAttribute('aria-invalid'))
       show(shown)
-      // The button hides now, so a keyboard user continues in the field.
-      if (event.detail === 0) main.focus()
-    })
-    container.append(build('div', { className: 'field' },
-      build('div', { className: 'min-w-0' }, build('label', { htmlFor: id }, label), description || ''),
-      build('div', { className: 'flex shrink-0 items-center gap-2' }, reset, ...inputs, ...extra)))
-    return settings => {
+    },
+    update(settings) {
       shown = settings[section][key]
-      reset.classList.toggle('invisible', shown === rule.default)
       // The player may be in the middle of a number or color code.
       if (main !== document.activeElement || !['integer', 'color'].includes(rule.type)) show(shown)
-    }
+    },
+  }
+}
+
+function createRow(field, events) {
+  const { key, label, hint, toggle } = field
+  const setting = createSetting(field, events)
+  const settings = [setting]
+  const { main } = setting
+  setting.pickers.forEach(picker => picker.setAttribute('aria-label', `${label} picker`))
+  const description = hint && build('p', { id: `${main.id}-hint`, className: 'text-sm text-muted' }, hint)
+  if (description) main.setAttribute('aria-describedby', description.id)
+
+  const controls = [...setting.nodes]
+  if (toggle) {
+    const second = createSetting(toggle, events)
+    second.main.setAttribute('aria-label', toggle.label)
+    second.main.title = toggle.label
+    settings.push(second)
+    controls.push(...second.nodes)
+  } else if (toggle === null) controls.push(build('span', { className: 'w-11' }))
+
+  const reset = build('button', { type: 'button', className: 'field-reset', title: 'Reset' })
+  reset.setAttribute('aria-label', `Reset ${label}`)
+  reset.addEventListener('click', event => {
+    settings.forEach(item => item.reset())
+    events.onCommit()
+    // The button hides now, so a keyboard user continues in the field.
+    if (event.detail === 0) main.focus()
   })
-  return settings => updates.forEach(update => update(settings))
+  return {
+    node: build('div', { className: 'field' },
+      build('div', { className: 'min-w-0' }, build('label', { htmlFor: `field-${key}` }, label), description || ''),
+      build('div', { className: 'flex shrink-0 items-center gap-2' }, reset, ...controls)),
+    update(values) {
+      settings.forEach(item => item.update(values))
+      reset.classList.toggle('invisible', settings.every(item => item.isDefault()))
+    },
+  }
+}
+
+/**
+ * @param {HTMLElement} container
+ * @param {object} events
+ * @param {(section: string, key: string, value: unknown) => void} events.onInput called while the player edits
+ * @param {() => void} events.onCommit called when the edit is complete
+ * @param {() => void} events.onCancel called when the edit ends with an invalid value
+ * @returns {(settings: object) => void} shows settings in the fields
+ */
+export function createFields(container, fields, events) {
+  const rows = fields.map(field => createRow(field, events))
+  container.append(...rows.map(row => row.node))
+  return settings => rows.forEach(row => row.update(settings))
 }
