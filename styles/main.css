@@ -41,7 +41,7 @@
   .switch::before { content: ''; position: absolute; inset-block: 0.1875rem; left: 0.1875rem; width: 1rem; border-radius: 50%; background: var(--color-control); }
   .switch:checked { background: var(--color-active); border-color: var(--color-active); }
   .switch:checked::before { left: 1.4375rem; background: var(--color-on-active); }
-  .option { display: grid; gap: 0.25rem; font-size: var(--text-sm); cursor: pointer; }
+  .option { display: grid; justify-items: center; gap: 0.25rem; white-space: nowrap; font-size: var(--text-sm); cursor: pointer; }
   .option .switch { margin-block: 0.5rem; }
   .icon-button { width: 2.5rem; min-height: 2.5rem; padding: 0; }
   .icon { width: 1.25rem; height: 1.25rem; background: currentColor; mask: var(--icon) center / contain no-repeat; }
