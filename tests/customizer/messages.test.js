@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { defaultSettings } from '../site/scripts/customizer/schema.js'
-import { toSpans } from '../site/scripts/customizer/markup.js'
-import { channelVisibility, isVisible, normalize, SAMPLES, sendChannel, splitEmoji, TABS, VIEWER } from '../site/scripts/customizer/messages.js'
+import { defaultSettings } from '../../site/customize/scripts/schema.js'
+import { toSpans } from '../../site/customize/scripts/markup.js'
+import { channelVisibility, isVisible, normalize, SAMPLES, sendChannel, splitEmoji, TABS, VIEWER } from '../../site/customize/scripts/messages.js'
 
 const texts = markup => toSpans(markup).map(span => span.text).join('')
 

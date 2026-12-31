@@ -1,4 +1,5 @@
-@theme {
+/* The style files of the tools use these values too, so Tailwind must keep all of them. */
+@theme static {
   --color-*: initial;
   --font-*: initial;
   --text-*: initial;

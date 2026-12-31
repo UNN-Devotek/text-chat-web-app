@@ -32,7 +32,7 @@ The entry box and the user list have no own position in the mod.
 
 - `Default Themes` applies the colors of a theme of the Text Chat Overlay: background, tabs, entry box, user list and mentions. Position, size, fonts and channel colors stay.
 - The themes Text Chat, Chevrons and Shadows have gradients in the overlay. Here they use single colors from those gradients.
-- `site/themes.json` holds the values. Update it if the overlay changes a theme.
+- `site/customize/themes.json` holds the values. Update it if the overlay changes a theme.
 
 ## Files
 

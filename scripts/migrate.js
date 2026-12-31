@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { CURRENT_VERSION, migrate } from '../site/scripts/customizer/design.js'
+import { CURRENT_VERSION, migrate } from '../site/customize/scripts/design.js'
 
-const THEMES = new URL('../site/themes.json', import.meta.url)
+const THEMES = new URL('../site/customize/themes.json', import.meta.url)
 
 const themes = JSON.parse(await readFile(THEMES, 'utf8'))
 const pending = themes.filter(({ version }) => version !== CURRENT_VERSION).map(({ name }) => name)

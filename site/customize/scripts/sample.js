@@ -1,6 +1,6 @@
-import { drawChat } from './customizer/chatView.js'
-import { chatRect } from './customizer/geometry.js'
-import { defaultSettings } from './customizer/schema.js'
+import { drawChat } from './chatView.js'
+import { chatRect } from './geometry.js'
+import { defaultSettings } from './schema.js'
 
 const settings = defaultSettings()
 settings.chatBoxSettings.chatBoxHeight = 215

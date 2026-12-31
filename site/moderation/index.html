@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#13171f">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/moderation/style.css">
+  <title>Moderation demo - Text Chat Tools</title>
+  <meta name="description" content="A demo of a moderation dashboard with ban appeals. All people and messages are invented.">
+  <meta name="robots" content="noindex">
+</head>
+<body class="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
+  <a href="#content" class="button button-primary absolute left-4 top-2 z-20 -translate-y-24 focus:translate-y-0">Skip to content</a>
+  <header class="border-b border-line">
+    <div class="page flex flex-wrap items-center justify-between gap-x-6 py-2">
+      <a href="/" class="flex min-h-control items-center gap-3 text-lg font-bold text-ink"><img src="/logo.svg" alt="Text Chat" width="80" height="45">Tools</a>
+      <nav aria-label="Main" class="flex max-sm:-ml-3">
+        <a href="/customize/" class="nav-link">Customizer</a>
+        <a href="/ban-appeals/" class="nav-link">Ban appeals</a>
+        <a href="/moderation/" class="nav-link" aria-current="page">Moderation</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="mx-auto flex w-full max-w-tool grow flex-col px-gutter lg:min-h-0">
+    <noscript><p class="mt-4 text-warning">The moderation demo needs JavaScript.</p></noscript>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line py-3">
+      <p class="grow basis-72 text-sm"><strong class="text-warning">Demo.</strong> All people and messages are invented. Your changes stay in this browser tab.</p>
+      <label class="flex items-center gap-2">View as <select id="account" class="input"></select></label>
+    </div>
+    <div class="grid grow items-start gap-x-8 lg:min-h-0 lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:has-[#menu-area[hidden]]:grid-cols-1">
+      <nav id="menu-area" aria-label="Moderation" class="pt-4 lg:h-full lg:overflow-y-auto lg:pr-2">
+        <button type="button" id="menu-button" class="button w-full lg:hidden" aria-expanded="false" aria-controls="menu">Menu</button>
+        <div id="menu" class="max-lg:mt-3 max-lg:hidden"></div>
+      </nav>
+      <div class="min-w-0 lg:h-full lg:scroll-pt-20 lg:overflow-y-auto" id="scroll">
+        <div role="status" class="notice sticky top-2 z-10 mt-4 flex items-center justify-between gap-4 border-active bg-raised" hidden><p id="status"></p></div>
+        <div id="screen" class="py-6 pr-1"></div>
+      </div>
+    </div>
+  </main>
+  <footer class="border-t border-line text-sm text-muted">
+    <div class="page flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
+      <p>Unofficial fan project for the Text Chat mod by Liyalai. Not affiliated with, endorsed or sponsored by Bethesda Softworks or ZeniMax Media. Fallout is a trademark of ZeniMax Media Inc.</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><a class="link" href="https://www.nexusmods.com/fallout76/mods/151">Text Chat on Nexus Mods</a></li>
+        <li><a class="link" href="https://www.fo76.chat/">fo76.chat</a></li>
+        <li><a class="link" href="https://github.com/UNN-Devotek/text-chat-web-app">Source code</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="/moderation/scripts/main.js"></script>
+</body>
+</html>

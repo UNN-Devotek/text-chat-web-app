@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parse, serialize } from '../site/scripts/customizer/ini.js'
-import { defaultSettings, SCHEMA } from '../site/scripts/customizer/schema.js'
+import { parse, serialize } from '../../site/customize/scripts/ini.js'
+import { defaultSettings, SCHEMA } from '../../site/customize/scripts/schema.js'
 
 test('a written file reads back unchanged', () => {
   const settings = defaultSettings()
