@@ -1,7 +1,7 @@
 import { deleteUser, kick, muteAllEvents, muteEvents, wipe } from '../actions.js'
 import { badge, button, confirmDialog, el, facts, field, formDialog, heading, input, link, muted, panel, row, stack, table, time } from '../dom.js'
 import { describeEvidence } from '../evidence.js'
-import { appealBadge, banBadge, timeline, userLink } from '../parts.js'
+import { banBadge, ownAppeals, userLink } from '../parts.js'
 import { activeBan, activeMute, find, isAdmin, isKicked, isStaff } from '../rules.js'
 import { muteDialog, unmuteDialog } from './mutes.js'
 
@@ -86,12 +86,6 @@ function caseHistory({ state }, user) {
     { label: 'Date', cell: ({ createdAt }) => time(createdAt, 'date') },
   ]
   return panel(el('h2', { class: 'mb-3 text-lg' }, 'Bans and mutes'), cases.length ? table(columns, cases) : muted('None.'))
-}
-
-function ownAppeals({ state, me }) {
-  return state.appeals.filter(({ userId }) => userId === me.id).map(appeal => panel(
-    el('div', { class: 'mb-4 flex flex-wrap items-center justify-between gap-3' }, el('h2', { class: 'text-lg' }, `Your appeal #${appeal.number}`), appealBadge(state, appeal, me)),
-    timeline(state, appeal, me)))
 }
 
 export function profile(context) {

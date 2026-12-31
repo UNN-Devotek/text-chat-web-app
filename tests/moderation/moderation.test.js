@@ -135,13 +135,9 @@ test('the filters match words, links and mentions, but not allowed or partial on
   assert.deepEqual(matched(state, 'see evil.example', { userId: 'u06' }), [])
 })
 
-test('the classifier only logs in test mode and replaces the word lists when it enforces', () => {
+test('a phrase in test mode only logs', () => {
   const { state } = setup()
-  const insult = { userId: 'u05', channelId: 'c1', text: 'x', scores: { harassment: 0.97 }, createdAt: NOW }
-  assert.deepEqual(checkMessage(state, insult)[0].actions, ['log only'])
-  state.settings.ai.mode = 'enforce'
-  assert.deepEqual(checkMessage(state, insult)[0].actions, ['block', 'alert'])
-  assert.deepEqual(matched(state, 'free caps'), [])
+  assert.deepEqual(checkMessage(state, { userId: 'u05', channelId: 'c1', text: 'giveaway', createdAt: NOW })[0].actions, ['log only'])
 })
 
 test('a blocked message does not reach the chat and can mute its sender', () => {

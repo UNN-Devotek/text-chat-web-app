@@ -1,4 +1,4 @@
-import { badge, el, formatTime, link, muted, time } from './dom.js'
+import { badge, el, formatTime, link, muted, panel, time } from './dom.js'
 import { fileCards } from './pictures.js'
 import { appealStatus, banStatus, find, isStaff, nameOf } from './rules.js'
 
@@ -41,4 +41,10 @@ export function timeline(state, appeal, viewer) {
     el('p', { class: 'mb-1 flex flex-wrap gap-x-3 text-sm text-muted' }, el('strong', { class: 'text-ink' }, author(item.byId)), labels[item.kind] && el('span', {}, labels[item.kind]), time(item.createdAt)),
     el('p', { class: 'whitespace-pre-wrap' }, item.text),
     item.pictures?.length > 0 && el('div', { class: 'mt-3' }, fileCards(state, item.pictures)))))
+}
+
+export function ownAppeals({ state, me }) {
+  return state.appeals.filter(({ userId }) => userId === me.id).map(appeal => panel(
+    el('div', { class: 'mb-4 flex flex-wrap items-center justify-between gap-3' }, el('h2', { class: 'text-lg' }, `Your appeal #${appeal.number}`), appealBadge(state, appeal, me)),
+    timeline(state, appeal, me)))
 }

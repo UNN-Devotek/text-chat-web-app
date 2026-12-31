@@ -1,5 +1,5 @@
-import { button, confirmDialog, el, formatTime, heading, link, options } from './dom.js'
-import { activeBan, activeMute, isKicked, isPending, isStaff, RuleError } from './rules.js'
+import { el, formatTime, heading, link } from './dom.js'
+import { activeBan, activeMute, isKicked, isPending, isStaff } from './rules.js'
 import { appealDetail, appeals } from './screens/appeals.js'
 import { audit } from './screens/audit.js'
 import { banDetail, banForm, bans, evidence } from './screens/bans.js'
@@ -10,7 +10,8 @@ import { autoModeration, names, violations } from './screens/filters.js'
 import { muteDetail, mutes } from './screens/mutes.js'
 import { applicationDetail, applications, myApplications, myReports, reportDetail, reports } from './screens/reports.js'
 import { profile, users } from './screens/users.js'
-import { store } from './store.js'
+import { announce, connectReset, createSession, drawAccounts, lastMessage } from './session.js'
+import { createLogin, store } from './store.js'
 
 const countOpen = type => state => state.reports.filter(report => report.type === type && report.status === 'open').length
 
@@ -50,17 +51,12 @@ const screen = byId('screen')
 const menu = byId('menu')
 const menuButton = byId('menu-button')
 const account = byId('account')
-const status = byId('status')
+const login = createLogin('dashboard', 'u02')
 const FOCUSABLE = 'a[href], button:not(:disabled), input, select, textarea'
 
 let current = new AbortController()
 let redraws = []
 let carriedMessage = ''
-
-function announce(message) {
-  status.textContent = message
-  status.parentElement.hidden = !message
-}
 
 function matchRoute(role) {
   const [path, query] = (location.hash.slice(1) || '/').split('?')
@@ -78,12 +74,12 @@ function redraw(container, draw) {
   if (index >= 0) controls()[Math.min(index, controls().length - 1)]?.focus()
 }
 
+const session = createSession(login, { changed, reload: () => show({ focus: true }) })
 const context = {
-  get state() { return store.state },
-  get me() { return store.account },
+  ...session,
   /** Opens a screen and keeps the message of the last action. */
   go(path) {
-    carriedMessage = status.textContent
+    carriedMessage = lastMessage()
     location.hash = path
   },
   /** Draws the content now and after every change of the data. */
@@ -94,30 +90,10 @@ const context = {
     return container
   },
   refresh() { redraws.forEach(draw => draw()) },
-  /** Runs an action. Returns its error text, or nothing. */
-  act(action, values, message, done) {
-    let result
-    try {
-      result = action(store.state, store.account, values)
-    } catch (error) {
-      if (error instanceof RuleError) return error.message
-      throw error
-    }
-    changed()
-    announce(message)
-    done?.(result)
-    return undefined
-  },
-  /** Runs an action of a button, which has no place for an error text. */
-  press(action, values, message) {
-    const error = context.act(action, values, message)
-    if (error) announce(error)
-  },
   background(action, values) {
     action(store.state, values)
     changed()
   },
-  reload: () => show({ focus: true }),
 }
 
 function changed() {
@@ -130,7 +106,7 @@ function drawMenu(role, parent) {
   const pages = PAGES.filter(page => page[role])
   const groups = role === 'staff' ? [...new Set(pages.map(({ group }) => group))] : ['My cases']
   const items = pages.map(page => ({ ...page, group: role === 'staff' ? page.group : 'My cases' }))
-  if (role === 'player') items.unshift({ path: `/users/${store.account.id}`, group: 'My cases', label: 'Profile' })
+  if (role === 'player') items.unshift({ path: `/users/${login.account.id}`, group: 'My cases', label: 'Profile' })
   redraw(menu, () => groups.map(group => el('div', { class: 'mb-4' },
     el('h2', { class: 'mb-1 px-3 text-sm font-semibold text-muted' }, group),
     el('ul', {}, items.filter(item => item.group === group).map(({ path, label, count }) => {
@@ -142,28 +118,13 @@ function drawMenu(role, parent) {
   menuButton.textContent = `Menu: ${items.find(({ path }) => path === parent)?.label ?? 'Start'}`
 }
 
-function describe(user) {
-  if (activeBan(store.state, user.id)) return `${user.name} (banned)`
-  if (activeMute(store.state, user.id)) return `${user.name} (muted)`
-  return isStaff(user) ? `${user.name} (${user.role})` : user.name
-}
-
-function drawAccounts() {
-  const group = (label, users) => el('optgroup', { label }, options(users.map(user => [user.id, describe(user)])))
-  const everyone = store.state.users
-  account.replaceChildren(group('Staff', everyone.filter(isStaff)),
-    group('Banned players', everyone.filter(user => activeBan(store.state, user.id))),
-    group('Players', everyone.filter(user => !isStaff(user) && !activeBan(store.state, user.id))))
-  account.value = store.account.id
-}
-
 const roleOf = user => isStaff(user) ? 'staff' : 'player'
-const isLocked = () => Boolean(activeBan(store.state, store.account.id))
+const isLocked = () => Boolean(activeBan(store.state, login.account.id))
 
 function drawShell() {
-  drawAccounts()
+  drawAccounts(account, login, { withStaff: true })
   byId('menu-area').hidden = isLocked()
-  if (!isLocked()) drawMenu(roleOf(store.account), matchRoute(roleOf(store.account))?.parent ?? location.hash.slice(1).split('?')[0])
+  if (!isLocked()) drawMenu(roleOf(login.account), matchRoute(roleOf(login.account))?.parent ?? location.hash.slice(1).split('?')[0])
 }
 
 function restriction(user) {
@@ -174,7 +135,7 @@ function restriction(user) {
 }
 
 function openStart() {
-  const path = isStaff(store.account) ? '/appeals' : `/users/${store.account.id}`
+  const path = isStaff(login.account) ? '/appeals' : `/users/${login.account.id}`
   if (location.hash === `#${path}`) show()
   else context.go(path)
 }
@@ -182,11 +143,11 @@ function openStart() {
 const missing = () => [heading('Not found', 'This entry does not exist any more.'), link('/', 'Go to the start')]
 
 function drawPage() {
-  if (isLocked()) return banned(context)
-  const role = roleOf(store.account)
+  if (isLocked()) return banned(session)
+  const role = roleOf(login.account)
   const route = matchRoute(role)
-  const notice = role === 'player' && restriction(store.account)
-  const content = route[role]({ ...context, state: store.state, me: store.account, id: route.id, query: route.query, signal: current.signal })
+  const notice = role === 'player' && restriction(login.account)
+  const content = route[role]({ ...context, state: store.state, me: login.account, id: route.id, query: route.query, signal: current.signal })
   return [notice && el('p', { class: 'notice mb-6' }, notice), content ?? missing()]
 }
 
@@ -194,7 +155,7 @@ function show({ focus = false } = {}) {
   current.abort()
   current = new AbortController()
   redraws = []
-  const role = roleOf(store.account)
+  const role = roleOf(login.account)
   if (!isLocked() && !matchRoute(role)) return openStart()
   drawShell()
   menu.classList.add('max-lg:hidden')
@@ -212,17 +173,12 @@ menuButton.addEventListener('click', () => {
   menuButton.setAttribute('aria-expanded', String(!isHidden))
 })
 account.addEventListener('change', () => {
-  const isStaffChange = isStaff(store.account) && isStaff(store.state.users.find(({ id }) => id === account.value))
-  store.switchTo(account.value)
+  const isStaffChange = isStaff(login.account) && isStaff(store.state.users.find(({ id }) => id === account.value))
+  login.switchTo(account.value)
   if (isStaffChange) show()
   else openStart()
 })
-byId('reset').addEventListener('click', () => confirmDialog('Reset the demo?', 'This removes everything that you changed in the demo.', 'Reset demo', () => {
-  store.reset()
-  announce('The demo is reset.')
-  show()
-}))
-status.after(button('Dismiss', () => announce(''), { small: true }))
+connectReset(show)
 window.addEventListener('hashchange', () => {
   announce(carriedMessage)
   carriedMessage = ''

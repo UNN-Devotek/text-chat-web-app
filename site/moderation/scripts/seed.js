@@ -1,7 +1,7 @@
 import { DAY, MINUTE } from './rules.js'
 
 const HOUR = 60 * MINUTE
-export const VERSION = 3
+export const VERSION = 4
 
 /** Every person, message and case is invented. Times are relative, so the demo always looks current. */
 export function seed(now = Date.now()) {
@@ -28,8 +28,8 @@ export function seed(now = Date.now()) {
   })
   const message = (id, userId, channelId, time, body) => ({ id, userId, channelId, text: body, createdAt: ago(time) })
   const rule = (id, name, trigger, enabled, actions, more = {}) => ({ id, name, trigger, enabled, actions, exemptChannels: [], exemptRoles: [], timeoutSeconds: 600, ...more })
-  const violation = (id, userId, channelId, time, ruleName, trigger, matched, body, actions, scores) => ({
-    id, userId, channelId, createdAt: ago(time), rule: ruleName, trigger, matched, text: body, actions, scores,
+  const violation = (id, userId, channelId, time, ruleName, trigger, matched, body, actions) => ({
+    id, userId, channelId, createdAt: ago(time), rule: ruleName, trigger, matched, text: body, actions,
   })
   const audit = (id, time, actorId, action, target, reason = '') => ({ id, createdAt: ago(time), actorId, action, target, reason })
   const command = (id, trigger, alias, type, description, response, more = {}) => ({
@@ -42,7 +42,6 @@ export function seed(now = Date.now()) {
     counters: { ban: 1048, mute: 516, appeal: 215, report: 731 },
     settings: {
       spamLimit: 6, spamSeconds: 10, logChannel: 'mod-log', eventsMuted: false,
-      ai: { enabled: true, mode: 'shadow', thresholds: {}, nameThresholds: {} },
       voice: { enabled: true, lobby: 'Join to create', category: 'Voice rooms', template: "{user}'s channel" },
     },
     users: [
@@ -156,7 +155,7 @@ export function seed(now = Date.now()) {
       { id: 'x2', userId: 'u17', status: 'rejected', notes: 'Joined four weeks ago. Ask again in spring.', createdAt: ago(15 * DAY), answers: [{ label: 'In-game name', text: 'MothmanMaeve' }, { label: 'Time zone', text: 'GMT' }, { label: 'When can you help?', text: 'Weekends' }, { label: 'Experience', text: 'None yet, but I learn fast.' }, { label: 'Why do you want to join?', text: 'I like this community.' }] },
     ],
     rules: [
-      rule('k1', 'Threats and hate', 'ai', true, ['block', 'alert']),
+      rule('k1', 'Insults', 'preset', true, ['block', 'alert'], { presets: ['insults'], allowed: [] }),
       rule('k2', 'Caps sellers', 'preset', true, ['block', 'alert', 'timeout'], { presets: ['scams'], allowed: [] }),
       rule('k3', 'Unknown links', 'link', true, ['block'], { allowed: ['fo76.chat', 'nexusmods.com', 'youtube.com'], exemptRoles: ['Trader'] }),
       rule('k4', 'Mention spam', 'mentions', true, ['block', 'timeout'], { limit: 4 }),
@@ -171,11 +170,11 @@ export function seed(now = Date.now()) {
     ],
     violations: [
       violation('v1', 'u18', 'c2', 50 * MINUTE, 'Word filter', 'keyword', 'giveaway', 'Big giveaway at my camp tonight', ['log only']),
-      violation('v2', 'u15', 'c1', 6 * DAY, 'Threats and hate', 'ai', 'hate', '[removed]', ['block', 'alert'], { hate: 0.98, harassment: 0.71, violence: 0.04 }),
+      violation('v2', 'u15', 'c1', 6 * DAY, 'Word filter', 'keyword', '[removed]', '[removed]', ['block']),
       violation('v3', 'u13', 'c2', 2 * DAY, 'Caps sellers', 'preset', 'CHEAP CAPS', 'CHEAP CAPS fast delivery >> caps-market.example', ['block', 'alert', 'timeout']),
       violation('v4', 'u13', 'c3', 2 * DAY, 'Unknown links', 'link', 'caps-market.example', 'more at caps-market.example', ['block']),
       violation('v5', 'u09', 'c1', 3 * DAY, 'Mention spam', 'mentions', '6 mentions', '@VaultKettle @DustyHarlan @CranberryJoe @NukaNapkin @TinfoilTed @MothmanMaeve LOOK', ['block', 'timeout']),
-      violation('v6', 'u14', 'c5', 4 * DAY, 'Threats and hate', 'ai', 'harassment', 'ask someone who cares, you clown', ['log only'], { harassment: 0.96, hate: 0.12 }),
+      violation('v6', 'u14', 'c5', 4 * DAY, 'Insults', 'preset', 'loser', 'ask someone who cares, loser', ['block', 'alert']),
     ].sort((a, b) => b.createdAt - a.createdAt),
     names: [
       { id: 'l1', pattern: 'Wanderer', match: 'exact', enabled: true, note: 'Placeholder name', createdAt: ago(200 * DAY) },
@@ -217,14 +216,14 @@ export function seed(now = Date.now()) {
   }
 }
 
-/** Chat lines that the live feed plays. The scores stand in for the AI classifier. */
+/** Chat lines that the live feed plays. */
 export const SCRIPT = [
   { userId: 'u07', channelId: 'c1', text: 'Who is up for a walk around the Mire?' },
   { userId: 'u06', channelId: 'c2', text: 'Cranberries are down to 4 each, last call.' },
   { userId: 'u18', channelId: 'c2', text: 'Free caps for everyone who visits my camp' },
   { userId: 'u05', channelId: 'c4', text: 'Encryptid needs one more person with the pylons.' },
   { userId: 'u08', channelId: 'c1', text: 'The toaster predicts rain.' },
-  { userId: 'u10', channelId: 'c1', text: 'You are the worst player here and I hope your camp burns down', scores: { harassment: 0.97, 'harassment/threatening': 0.62, violence: 0.35 } },
+  { userId: 'u10', channelId: 'c1', text: 'You are a loser and I hope your camp burns down' },
   { userId: 'u12', channelId: 'c3', text: 'I have the plan for the log cabin doors, two of them.' },
   { userId: 'u11', channelId: 'c1', text: 'Watch my new camp tour at camp-tours.example/latest' },
   { userId: 'u17', channelId: 'c5', text: 'You can turn the user list off in the settings file.' },

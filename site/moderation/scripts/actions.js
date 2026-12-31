@@ -276,12 +276,12 @@ export function deleteMessage(state, actor, { messageId, reason }) {
 }
 
 /** Runs a new chat message through the automatic moderation. */
-export function receiveMessage(state, { userId, channelId, text, scores }, now = Date.now()) {
+export function receiveMessage(state, { userId, channelId, text }, now = Date.now()) {
   const user = find(state.users, userId)
   if (!user || !find(state.channels, channelId) || activeBan(state, userId, now) || activeMute(state, userId, now)) return
-  const message = { id: newId(), userId, channelId, text, scores, createdAt: now }
+  const message = { id: newId(), userId, channelId, text, createdAt: now }
   const violations = checkMessage(state, message)
-  state.violations.unshift(...violations.map(violation => ({ id: newId(), createdAt: now, userId, channelId, text, scores, ...violation })))
+  state.violations.unshift(...violations.map(violation => ({ id: newId(), createdAt: now, userId, channelId, text, ...violation })))
   const [strictest] = violations.toSorted((a, b) => muteLength(b) - muteLength(a))
   if (strictest && muteLength(strictest) && !isStaff(user)) {
     createMute(state, null, { userId, length: muteLength(strictest), reason: `Broke the rule "${strictest.rule}"`, evidence: [{ type: 'text', text: chatLine(state, message) }] }, now)

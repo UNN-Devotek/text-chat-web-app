@@ -156,12 +156,12 @@ A command has `trigger`, `alias`, `type` (`message`, `private`, `relay`, `announ
 | `GET /api/automod/words` | M | Word filter | FCM |
 | `POST /api/automod/words`, `PATCH /api/automod/words/:id`, `DELETE /api/automod/words/:id` | A | Edit phrases, test mode | FCM |
 | `POST /api/automod/words/import` | A | Text or CSV file | FCM |
-| `GET /api/automod/settings`, `PATCH /api/automod/settings` | A | Spam limits, log channel, classifier with mode and limits | FCM |
+| `GET /api/automod/settings`, `PATCH /api/automod/settings` | A | Spam limits, log channel | FCM |
 | `GET /api/automod/violations?rule=&user=&from=&to=` | M | Violations | FCM |
 | `GET /api/blocked-names` | M | Blocked names | FCM |
 | `POST /api/blocked-names`, `PATCH /api/blocked-names/:id`, `DELETE /api/blocked-names/:id` | A | Edit blocked names | FCM |
 
-A rule has `name`, `enabled`, `trigger` (`ai`, `keyword`, `preset`, `mentions`, `link`, `spam`), the fields of its trigger, `actions`, `timeoutSeconds`,
+A rule has `name`, `enabled`, `trigger` (`keyword`, `preset`, `mentions`, `link`, `spam`), the fields of its trigger, `actions`, `timeoutSeconds`,
 `exemptChannelIds` and `exemptRoleIds`. The service must run regular expressions with a time limit.
 
 ## Discord

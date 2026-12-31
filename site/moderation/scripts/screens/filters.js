@@ -1,5 +1,5 @@
 import { removeItem, saveItem, saveSettings, switchRule } from '../actions.js'
-import { ACTIONS, DEFAULT_NAME_THRESHOLDS, DEFAULT_THRESHOLDS, PRESETS, TRIGGERS } from '../automod.js'
+import { ACTIONS, PRESETS, TRIGGERS } from '../automod.js'
 import { area, badge, button, check, checked, checks, confirmDialog, el, field, form, formDialog, heading, input, muted, options, panel, row, select, stack, table, time } from '../dom.js'
 import { userLink } from '../parts.js'
 import { DAY, find, isAdmin, nameOf } from '../rules.js'
@@ -37,7 +37,6 @@ const TRIGGER_FIELDS = {
     return { nodes: [field('Allowed domains', allowed, 'One domain per line')], read: () => ({ allowed: splitLines(allowed.value).map(domain => domain.toLowerCase()) }) }
   },
   spam: () => ({ nodes: [el('p', { class: 'text-muted' }, 'The limits are on the Spam tab.')], read: () => ({}) }),
-  ai: () => ({ nodes: [el('p', { class: 'text-muted' }, 'The mode and the limits are on the Settings tab.')], read: () => ({}) }),
 }
 
 function ruleDialog(context, rule) {
@@ -123,46 +122,11 @@ function spamTab(context) {
   }, [row(field('Messages', limit), field('Within seconds', seconds)), el('p', { class: 'text-muted' }, 'A player who sends this many messages in this time breaks the spam rule.')]))
 }
 
-function readThresholds(text) {
-  if (!text.trim()) return {}
-  const value = JSON.parse(text)
-  const isValid = value && typeof value === 'object' && !Array.isArray(value) && Object.values(value).every(score => score > 0 && score <= 1)
-  if (!isValid) throw new SyntaxError('Unexpected value')
-  return value
-}
-
-const listLimits = limits => Object.entries(limits).map(([category, score]) => `${category} ${score}`).join(', ')
-
-function limitsArea(limits) {
-  const node = area({ spellcheck: 'false', rows: 4, placeholder: '{ "harassment": 0.9 }' })
-  node.value = Object.keys(limits).length ? JSON.stringify(limits, null, 2) : ''
-  return node
-}
-
 function settingsTab(context) {
   const { settings, discord } = context.state
   const channel = select(discord.channels, { value: settings.logChannel }, 'None')
-  const enabled = check('Use the AI classifier', { checked: settings.ai.enabled })
-  const mode = select([['shadow', 'Test: log only'], ['enforce', 'Enforce: act on a match']], { value: settings.ai.mode })
-  const [thresholds, nameThresholds] = [settings.ai.thresholds, settings.ai.nameThresholds].map(limitsArea)
-  const saveClassifier = () => {
-    let values
-    let nameValues
-    try {
-      values = readThresholds(thresholds.value)
-      nameValues = readThresholds(nameThresholds.value)
-    } catch {
-      return 'Enter the limits as JSON, with scores above 0 and up to 1.'
-    }
-    return context.act(saveSettings, { name: 'AI classifier', settings: { ai: { enabled: isOn(enabled), mode: mode.value, thresholds: values, nameThresholds: nameValues } } }, 'The classifier settings are saved.')
-  }
-  return stack(
-    panel(el('h2', { class: 'mb-3 text-lg' }, 'Log channel'), form('Save', () => context.act(saveSettings, { name: 'Log channel', settings: { logChannel: channel.value } }, 'The log channel is saved.'),
-      [field('Discord channel', channel, 'Bans, mutes, reports and rule matches appear there.')])),
-    panel(el('h2', { class: 'mb-3 text-lg' }, 'AI classifier'), form('Save', saveClassifier, [
-      el('p', { class: 'max-w-reading' }, 'Rates each message by category. While it enforces, it replaces the word lists and the word filter. In this demo the ratings are prepared, and no message goes to a service.'),
-      enabled, field('Mode', mode), field('Limits for messages (optional)', thresholds, `A message matches at this score or above. Defaults: ${listLimits(DEFAULT_THRESHOLDS)}`),
-      field('Limits for names (optional)', nameThresholds, `Defaults: ${listLimits(DEFAULT_NAME_THRESHOLDS)}`)])))
+  return panel(el('h2', { class: 'mb-3 text-lg' }, 'Log channel'), form('Save', () => context.act(saveSettings, { name: 'Log channel', settings: { logChannel: channel.value } }, 'The log channel is saved.'),
+    [field('Discord channel', channel, 'Bans, mutes, reports and rule matches appear there.')]))
 }
 
 const TABS = [['Rules', rulesTab], ['Word filter', wordsTab]]
@@ -180,14 +144,6 @@ export function autoModeration(context) {
   return [heading('Auto-moderation', canEdit ? 'Rules that check every message before it appears.' : 'Rules that check every message before it appears. You can turn rules on and off. Only admins can change them.'), bar, box]
 }
 
-const percent = score => `${Math.round(score * 100)}%`
-
-function severity({ scores }) {
-  if (!scores) return muted('None')
-  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1])
-  return el('details', {}, el('summary', { class: 'cursor-pointer' }, percent(sorted[0][1])), el('ul', { class: 'text-sm text-muted' }, sorted.map(([category, score]) => el('li', {}, `${category} ${percent(score)}`))))
-}
-
 export function violations(context) {
   const rule = select([], { onchange: () => context.refresh() })
   rule.append(...options([...new Set(['Word filter', ...context.state.rules.map(({ name }) => name), ...context.state.violations.map(item => item.rule)])], 'All rules'))
@@ -203,7 +159,6 @@ export function violations(context) {
     { label: 'User', cell: ({ userId }) => userLink(context.state, userId) },
     { label: 'Rule', cell: item => [item.rule, el('div', { class: 'text-sm text-muted' }, TRIGGERS[item.trigger])] },
     { label: 'Matched', cell: ({ matched }) => el('code', { class: 'wrap-anywhere' }, matched) },
-    { label: 'Score', cell: severity },
     { label: 'Message', cell: ({ text }) => el('p', { class: 'wrap-anywhere' }, text) },
     { label: 'Result', cell: ({ actions }) => row(actions.map(action => badge(ACTIONS[action] ?? capitalize(action), action === 'log only' ? 'muted' : 'warning'))) },
   ]

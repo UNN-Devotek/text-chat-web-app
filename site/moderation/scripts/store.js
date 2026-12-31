@@ -1,8 +1,6 @@
 import { seed, VERSION } from './seed.js'
 
 const STATE_KEY = 'moderation-demo'
-const ACCOUNT_KEY = 'moderation-demo-account'
-const DEFAULT_ACCOUNT = 'u02'
 
 /** Addresses of picked files stop working after a reload. */
 const withoutFiles = (key, value) => key === 'url' && String(value).startsWith('blob:') ? undefined : value
@@ -25,22 +23,33 @@ function save(key, value) {
   }
 }
 
-/** The demo lasts as long as the browser tab. */
+/** The demo lasts as long as the browser tab. All pages of the demo share it. */
 export const store = {
   state: load(),
-  accountId: sessionStorage.getItem(ACCOUNT_KEY) ?? DEFAULT_ACCOUNT,
-  get account() {
-    return this.state.users.find(({ id }) => id === this.accountId) ?? this.state.users[0]
-  },
   save() {
     save(STATE_KEY, JSON.stringify(this.state))
-  },
-  switchTo(id) {
-    this.accountId = id
-    save(ACCOUNT_KEY, id)
   },
   reset() {
     this.state = seed()
     this.save()
   },
 }
+
+/** The account that replaces the login. Each page remembers its own. */
+export function createLogin(page, firstId) {
+  const key = `${STATE_KEY}-${page}`
+  let accountId = sessionStorage.getItem(key) ?? firstId
+  const find = id => store.state.users.find(user => user.id === id)
+  return {
+    get account() { return find(accountId) ?? find(firstId) ?? store.state.users[0] },
+    switchTo(id) {
+      accountId = id
+      save(key, id)
+    },
+  }
+}
+
+// A page from the back button would overwrite the changes of the page after it.
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload()
+})

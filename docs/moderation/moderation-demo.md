@@ -7,11 +7,11 @@ A real version needs the [API](api.md) and the [Discord bot](discord-bot.md).
 
 ## Demo behavior
 
+- `/ban-appeals/` shows only the side of the player. It shares the data with `/moderation/` in the same browser tab, but has its own account.
 - "View as" switches between the accounts. It replaces the login.
 - Changes stay in `sessionStorage` until the browser tab closes. "Reset demo" restores the invented data.
 - Picked pictures are not uploaded. They disappear after a reload.
 - The live feed adds a prepared message every four seconds while it is open. The automatic filters check it.
-- The ratings of the AI classifier are prepared with the messages.
 - Nothing reaches Discord.
 
 All names, messages and cases must stay invented. The page has `noindex`.
@@ -34,7 +34,7 @@ All names, messages and cases must stay invented. The page has `noindex`.
 | --- | --- | --- |
 | Mute, kick, ban, remove a ban or mute, reports, applications | Yes | Yes |
 | Turn a filter rule on or off, voice channels, embeds | Yes | Yes |
-| Edit rules, word filter, spam limits, classifier, channels, commands | No | Yes |
+| Edit rules, word filter, spam limits, log channel, channels, commands | No | Yes |
 | See and add evidence | Own bans and mutes, and those of the filters | All |
 | Ask a player, add notes to an appeal | Yes | Yes |
 | Decide an appeal | No | Yes, if another person issued the ban |
@@ -83,7 +83,9 @@ A banned player sees only the ban page. An appeal belongs to one ban.
 | `store.js` | Data of the browser tab | Storage |
 | `dom.js`, `parts.js`, `evidence.js`, `pictures.js`, `markdown.js` | Elements that the screens share | Yes |
 | `screens/` | One function for each screen | Yes |
-| `main.js` | Navigation, account, drawing | Yes |
+| `session.js` | Account menu, messages, running an action | Yes |
+| `main.js` | Dashboard: navigation and drawing | Yes |
+| `appealPage.js` | Page of the player at `/ban-appeals/` | Yes |
 
 To add a screen, write its function and add one entry to `PAGES` or `DETAILS` in `main.js`.
 To change the invented data in a way that old data cannot follow, raise `VERSION` in `seed.js`.

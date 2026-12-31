@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 
-const PAGES = ['index.html', '404.html', 'customize/index.html', 'moderation/index.html']
+const PAGES = ['index.html', '404.html', 'customize/index.html', 'moderation/index.html', 'ban-appeals/index.html']
 const read = path => readFile(new URL(`../site/${path}`, import.meta.url), 'utf8')
 const shared = html => ['header', 'footer'].map(tag =>
   new RegExp(`<${tag} [\\s\\S]*</${tag}>`).exec(html)[0].replace(' aria-current="page"', ''))

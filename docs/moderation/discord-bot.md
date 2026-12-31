@@ -112,7 +112,7 @@ Typing in a connected Discord channel appears in the chat. It is never stored.
 
 ## Automatic filters
 
-Messages from the chat and from Discord go through the same rules, in this order: staff exemption, AI classifier, word filter, spam, other rules.
+Messages from the chat and from Discord go through the same rules, in this order: staff exemption, word filter, spam, other rules.
 
 | Result | In the chat | For a message from Discord |
 | --- | --- | --- |
@@ -120,10 +120,9 @@ Messages from the chat and from Discord go through the same rules, in this order
 | Alert staff | Delivered | Entry in the log channel |
 | Time out, mute | Mute with the message as evidence | Discord timeout |
 
-- The classifier runs in the service. It gets only the message text, without a name or ID. The privacy policy must name the provider.
-- If the classifier fails, the word lists take over.
+- The filters work only with rules and word lists. The AI classifier of FCM is not part of the plan.
 - Test mode only writes a violation.
-- Names are checked at registration and at each change, against the blocked names and the classifier.
+- Names are checked at registration and at each change, against the blocked names and the word filter.
 
 ## Slash commands
 
