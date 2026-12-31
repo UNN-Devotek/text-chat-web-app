@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './fonts.css';
 @import './chat.css';
+@import './moderation.css';
 
 @layer base {
   :root { color-scheme: dark; accent-color: var(--color-active); }

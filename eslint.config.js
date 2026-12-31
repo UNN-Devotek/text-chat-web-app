@@ -1,14 +1,14 @@
 import js from '@eslint/js'
 
 const globals = names => Object.fromEntries(names.map(name => [name, 'readonly']))
-const SHARED = ['Blob', 'URL', 'console', 'fetch', 'setTimeout']
+const SHARED = ['Blob', 'URL', 'clearInterval', 'console', 'crypto', 'fetch', 'setInterval', 'setTimeout']
 
 export default [
   { ignores: ['local/', 'vendor/'] },
   js.configs.recommended,
   {
     files: ['site/**/*.js'],
-    languageOptions: { globals: globals([...SHARED, 'Image', 'Option', 'ResizeObserver', 'document', 'localStorage', 'navigator']) },
+    languageOptions: { globals: globals([...SHARED, 'AbortController', 'Image', 'Option', 'ResizeObserver', 'URLSearchParams', 'document', 'localStorage', 'location', 'navigator', 'requestAnimationFrame', 'sessionStorage', 'window']) },
   },
   {
     files: ['scripts/**/*.js', 'tests/**/*.js', '*.js'],

@@ -3,7 +3,8 @@
 ## Project
 
 Text Chat Web App is a static website with tools for the Text Chat mod of Fallout 76. The first tool is the
-[customizer](docs/customizer/customizer.md), which previews and writes the settings file of the mod.
+[customizer](docs/customizer/customizer.md), which previews and writes the settings file of the mod. The
+[moderation demo](docs/moderation/moderation-demo.md) shows a dashboard with invented data.
 
 The site is plain HTML, CSS and JavaScript. Tailwind CSS generates one stylesheet. There is no framework, no bundler, no database and
 no server code.
