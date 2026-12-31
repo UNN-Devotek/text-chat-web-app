@@ -18,11 +18,18 @@ function drawPicture(state, { lines, url, name }) {
   return el('p', { class: 'capture text-muted' }, 'The demo does not keep your picture after a reload.')
 }
 
-export const picture = (state, item) => el('button', {
-  type: 'button', class: 'picture', 'aria-label': `Enlarge ${item.name}`, onclick: () => dialog(item.name, () => drawPicture(state, item)),
-}, drawPicture(state, item), el('span', { class: 'block px-2 py-1 text-left text-sm text-muted' }, item.name))
+const drawText = ({ text }) => el('pre', { class: 'log' }, text)
 
-export const pictures = (state, items) => el('div', { class: 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3' }, items.map(item => picture(state, item)))
+/** All cards have one size and cut long contents. A click shows everything. */
+export function fileCard(state, item) {
+  const isText = item.type === 'text'
+  const name = isText ? 'Chat log' : item.name
+  const draw = () => isText ? drawText(item) : drawPicture(state, item)
+  return el('button', { type: 'button', class: 'file-card', 'aria-label': `Enlarge ${name}`, onclick: () => dialog(name, draw) },
+    el('span', { class: 'file-card-content' }, draw()), el('span', { class: 'file-card-name' }, name))
+}
+
+export const fileCards = (state, items) => el('div', { class: 'file-grid' }, items.map(item => fileCard(state, item)))
 
 /** The files stay in the browser. */
 export function picturePicker(label, { most, megabytes }) {

@@ -1,7 +1,8 @@
 import { ban as banUser, reverseBan } from '../actions.js'
 import { area, button, check, el, facts, field, form, formDialog, heading, input, link, muted, panel, row, select, stack, table, time } from '../dom.js'
-import { describeEvidence, evidenceDialog, evidenceFields, evidenceList, showEvidence } from '../evidence.js'
+import { describeEvidence, evidenceDialog, evidenceFields, evidenceList } from '../evidence.js'
 import { banBadge, userLink } from '../parts.js'
+import { fileCard } from '../pictures.js'
 import { activeBan, BAN_CATEGORIES, canSeeEvidence, find, isActive, isStaff, nameOf } from '../rules.js'
 
 function unbanDialog(context, ban) {
@@ -85,11 +86,12 @@ export function evidence(context) {
   const cases = kinds.flatMap(([list, label]) => state[list].map(item => ({ ...item, list, label })))
   const visible = cases.filter(item => canSeeEvidence(me, item)).sort((a, b) => b.createdAt - a.createdAt)
   const kind = select([['bans', 'Bans'], ['mutes', 'Mutes']], { onchange: () => context.refresh() }, 'Bans and mutes')
-  const card = ({ id, list, label, number, userId, category }) => item => el('article', { class: 'panel grid gap-2' }, showEvidence(state, item),
-    el('p', { class: 'text-sm' }, link(`/${list}/${id}`, `${label} #${number}`), ` ${nameOf(state, userId)}${category ? `, ${category}` : ''}, `, time(item.createdAt, 'date')))
+  const card = ({ id, list, label, number, userId, category }) => item => el('article', { class: 'grid gap-2' }, fileCard(state, item), el('div', { class: 'text-sm' },
+    el('p', { class: 'truncate' }, link(`/${list}/${id}`, `${label} #${number}`), ` ${nameOf(state, userId)}`),
+    el('p', { class: 'truncate text-muted' }, category && `${category}, `, time(item.createdAt, 'date'))))
   return [
     heading('Evidence', visible.length < cases.length ? 'You see the evidence of the bans and mutes that you or the filters issued. Admins see everything.' : 'The evidence of every ban and mute.'),
-    stack(row(field('Show', kind)), context.live(() => el('div', { class: 'grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3' },
+    stack(row(field('Show', kind)), context.live(() => el('div', { class: 'file-grid' },
       visible.filter(({ list }) => !kind.value || list === kind.value).flatMap(item => item.evidence.map(card(item)))))),
   ]
 }

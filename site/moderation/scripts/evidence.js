@@ -1,6 +1,6 @@
 import { addEvidence } from './actions.js'
 import { area, el, field, formDialog, muted } from './dom.js'
-import { picture, picturePicker } from './pictures.js'
+import { fileCards, picturePicker } from './pictures.js'
 import { canSeeEvidence, chatLine } from './rules.js'
 
 const LIMITS = { most: 5, megabytes: 10 }
@@ -16,11 +16,9 @@ export function evidenceFields(state, message) {
   return { node, read }
 }
 
-export const showEvidence = (state, item) => item.type === 'picture' ? picture(state, item) : el('pre', { class: 'log' }, item.text)
-
 export function evidenceList(context, item) {
   if (!canSeeEvidence(context.me, item)) return el('p', { class: 'text-muted' }, 'Only admins and the person who issued this can see the evidence.')
-  return el('div', { class: 'grid gap-3 md:grid-cols-2' }, item.evidence.map(entry => showEvidence(context.state, entry)))
+  return fileCards(context.state, item.evidence)
 }
 
 const plural = (count, word) => `${count} ${word}${count > 1 ? 's' : ''}`

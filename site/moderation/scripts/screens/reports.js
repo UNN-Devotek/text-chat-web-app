@@ -1,7 +1,7 @@
 import { apply, reviewApplication, setReportStatus, submitReport } from '../actions.js'
 import { area, badge, button, dialog, el, facts, field, form, heading, input, link, muted, panel, select, stack, table, time } from '../dom.js'
 import { userLink } from '../parts.js'
-import { picturePicker, pictures } from '../pictures.js'
+import { fileCards, picturePicker } from '../pictures.js'
 import { find, isStaff } from '../rules.js'
 
 const TYPES = {
@@ -71,7 +71,7 @@ export function reportDetail(context) {
       ]), isStaff(me) && el('div', { class: 'mt-4 flex flex-wrap gap-2' }, choices(REPORT_STATUS).filter(([value]) => value !== report.status).map(([status, label]) =>
         button(`Mark as ${label.toLowerCase()}`, () => context.press(setReportStatus, { reportId: report.id, status }, `Report #${report.number} is ${status}.`)))))),
       panel(el('p', { class: 'max-w-reading whitespace-pre-wrap' }, report.text)),
-      report.pictures.length > 0 && panel(el('h2', { class: 'mb-3 text-lg' }, 'Pictures'), pictures(state, report.pictures))),
+      report.pictures.length > 0 && panel(el('h2', { class: 'mb-3 text-lg' }, 'Pictures'), fileCards(state, report.pictures))),
   ]
 }
 

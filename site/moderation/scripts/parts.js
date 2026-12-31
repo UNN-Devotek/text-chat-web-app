@@ -1,5 +1,5 @@
 import { badge, el, formatTime, link, muted, time } from './dom.js'
-import { pictures } from './pictures.js'
+import { fileCards } from './pictures.js'
 import { appealStatus, banStatus, find, isStaff, nameOf } from './rules.js'
 
 export const userLink = (state, userId) => {
@@ -40,5 +40,5 @@ export function timeline(state, appeal, viewer) {
   return el('ol', { class: 'timeline' }, items.map(item => el('li', { 'data-kind': item.kind ?? 'message' },
     el('p', { class: 'mb-1 flex flex-wrap gap-x-3 text-sm text-muted' }, el('strong', { class: 'text-ink' }, author(item.byId)), labels[item.kind] && el('span', {}, labels[item.kind]), time(item.createdAt)),
     el('p', { class: 'whitespace-pre-wrap' }, item.text),
-    item.pictures?.length > 0 && el('div', { class: 'mt-3' }, pictures(state, item.pictures)))))
+    item.pictures?.length > 0 && el('div', { class: 'mt-3' }, fileCards(state, item.pictures)))))
 }
