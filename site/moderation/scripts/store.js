@@ -29,10 +29,6 @@ export const store = {
   save() {
     save(STATE_KEY, JSON.stringify(this.state))
   },
-  reset() {
-    this.state = seed()
-    this.save()
-  },
 }
 
 /** The account that replaces the login. Each page remembers its own. */

@@ -10,7 +10,7 @@ import { autoModeration, names, violations } from './screens/filters.js'
 import { muteDetail, mutes } from './screens/mutes.js'
 import { applicationDetail, applications, myApplications, myReports, reportDetail, reports } from './screens/reports.js'
 import { profile, users } from './screens/users.js'
-import { announce, connectReset, createSession, drawAccounts, lastMessage } from './session.js'
+import { announce, createSession, drawAccounts, lastMessage } from './session.js'
 import { createLogin, store } from './store.js'
 
 const countOpen = type => state => state.reports.filter(report => report.type === type && report.status === 'open').length
@@ -178,7 +178,6 @@ account.addEventListener('change', () => {
   if (isStaffChange) show()
   else openStart()
 })
-connectReset(show)
 window.addEventListener('hashchange', () => {
   announce(carriedMessage)
   carriedMessage = ''

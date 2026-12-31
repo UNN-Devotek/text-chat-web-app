@@ -2,7 +2,7 @@ import { heading, stack } from './dom.js'
 import { ownAppeals } from './parts.js'
 import { activeBan, isPending } from './rules.js'
 import { banned } from './screens/banned.js'
-import { connectReset, createSession, drawAccounts } from './session.js'
+import { createSession, drawAccounts } from './session.js'
 import { createLogin, store } from './store.js'
 
 /** A banned player who has not appealed yet. */
@@ -37,5 +37,4 @@ account.addEventListener('change', () => {
   login.switchTo(account.value)
   show()
 })
-connectReset(show)
 show()

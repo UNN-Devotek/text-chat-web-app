@@ -9,7 +9,7 @@ A real version needs the [API](api.md) and the [Discord bot](discord-bot.md).
 
 - `/ban-appeals/` shows only the side of the player. It shares the data with `/moderation/` in the same browser tab, but has its own account.
 - "View as" switches between the accounts. It replaces the login.
-- Changes stay in `sessionStorage` until the browser tab closes. "Reset demo" restores the invented data.
+- Changes stay in `sessionStorage` until the browser tab closes. A new tab starts with the invented data.
 - Picked pictures are not uploaded. They disappear after a reload.
 - The live feed adds a prepared message every four seconds while it is open. The automatic filters check it.
 - Nothing reaches Discord.

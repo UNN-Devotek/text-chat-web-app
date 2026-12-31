@@ -1,4 +1,4 @@
-import { button, confirmDialog, el, options } from './dom.js'
+import { button, el, options } from './dom.js'
 import { activeBan, activeMute, isStaff, RuleError } from './rules.js'
 import { store } from './store.js'
 
@@ -57,12 +57,4 @@ export function drawAccounts(menu, login, { withStaff }) {
   ].filter(Boolean)
   menu.replaceChildren(...groups.map(([label, users]) => el('optgroup', { label }, options(users.map(user => [user.id, describe(user)])))))
   menu.value = login.account.id
-}
-
-export function connectReset(show) {
-  document.getElementById('reset').addEventListener('click', () => confirmDialog('Reset the demo?', 'This removes everything that you changed in the demo.', 'Reset demo', () => {
-    store.reset()
-    announce('The demo is reset.')
-    show()
-  }))
 }
