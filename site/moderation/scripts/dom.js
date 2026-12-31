@@ -15,6 +15,14 @@ export function el(tag, properties = {}, ...children) {
   return node
 }
 
+/** `onlyIfChanged` keeps equal content, so that an update in the background does not close a menu or lose a click. */
+export function replaceContent(container, nodes, { onlyIfChanged = false } = {}) {
+  const isEqual = container.childNodes.length === nodes.length && nodes.every((node, index) => container.childNodes[index].isEqualNode(node))
+  if (onlyIfChanged && isEqual) return false
+  container.replaceChildren(...nodes)
+  return true
+}
+
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 const DATE_TIME = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 const TIME = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })

@@ -71,10 +71,10 @@ function decisionForm(context, appeal) {
   const retry = select(RETRY_CHOICES)
   const retryField = field('The player can appeal again', retry)
   const reason = area({ maxlength: APPEAL_LENGTH.max })
-  let outcome = 'accepted'
+  let outcome = null
   const adapt = () => {
     daysField.hidden = outcome !== 'reduced'
-    retryField.hidden = outcome === 'accepted'
+    retryField.hidden = !['reduced', 'denied'].includes(outcome)
   }
   adapt()
   const choices = radios('Decision', 'outcome', [['accepted', 'Remove the ban'], ['reduced', 'Shorten the ban'], ['denied', 'Keep the ban']], outcome, event => {

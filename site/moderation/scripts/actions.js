@@ -218,7 +218,7 @@ export function decideAppeal(state, actor, { appealId, outcome, reason, days, re
   const appeal = find(state.appeals, appealId)
   const block = decisionBlock(state, actor, appeal, now)
   requireThat(!block, block)
-  requireThat(Object.hasOwn(OUTCOMES, outcome), 'Pick a decision.')
+  requireThat(outcome && Object.hasOwn(OUTCOMES, outcome), 'Pick a decision.')
   const clean = needText(reason, 'Explain the decision to the player.', APPEAL_LENGTH.max)
   const entry = find(state.bans, appeal.banId)
   OUTCOMES[outcome](state, actor, appeal, entry, { days }, now)

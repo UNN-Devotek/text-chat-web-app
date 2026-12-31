@@ -1,4 +1,4 @@
-import { button, el, options } from './dom.js'
+import { button, el, options, replaceContent } from './dom.js'
 import { activeBan, activeMute, isStaff, RuleError } from './rules.js'
 import { store } from './store.js'
 
@@ -47,7 +47,7 @@ function describe(user) {
   return isStaff(user) ? `${user.name} (${user.role})` : user.name
 }
 
-export function drawAccounts(menu, login, { withStaff }) {
+export function drawAccounts(menu, login, { withStaff, onlyIfChanged }) {
   const isBanned = user => activeBan(store.state, user.id)
   const everyone = store.state.users
   const groups = [
@@ -55,6 +55,6 @@ export function drawAccounts(menu, login, { withStaff }) {
     ['Banned players', everyone.filter(isBanned)],
     ['Players', everyone.filter(user => !isStaff(user) && !isBanned(user))],
   ].filter(Boolean)
-  menu.replaceChildren(...groups.map(([label, users]) => el('optgroup', { label }, options(users.map(user => [user.id, describe(user)])))))
+  replaceContent(menu, groups.map(([label, users]) => el('optgroup', { label }, options(users.map(user => [user.id, describe(user)])))), { onlyIfChanged })
   menu.value = login.account.id
 }

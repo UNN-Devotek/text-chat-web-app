@@ -1,6 +1,6 @@
 import { badge, el, formatTime, link, muted, panel, time } from './dom.js'
 import { fileCards } from './pictures.js'
-import { appealStatus, banStatus, find, isStaff, nameOf } from './rules.js'
+import { appealStatus, banStatus, DAY, find, isStaff, nameOf } from './rules.js'
 
 export const userLink = (state, userId) => {
   const user = find(state.users, userId)
@@ -9,7 +9,7 @@ export const userLink = (state, userId) => {
 
 const BAN_STATUS = {
   permanent: () => ['Permanent', 'danger'],
-  temporary: ban => [`Until ${formatTime(ban.until, 'date')}`, 'warning'],
+  temporary: ban => [`Until ${formatTime(ban.until, ban.until - Date.now() < 2 * DAY ? 'full' : 'date')}`, 'warning'],
   expired: () => ['Ended', 'muted'],
   reversed: () => ['Removed', 'muted'],
 }

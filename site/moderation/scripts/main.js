@@ -1,4 +1,4 @@
-import { el, formatTime, heading, link } from './dom.js'
+import { el, formatTime, heading, link, replaceContent } from './dom.js'
 import { activeBan, activeMute, isKicked, isPending, isStaff } from './rules.js'
 import { appealDetail, appeals } from './screens/appeals.js'
 import { audit } from './screens/audit.js'
@@ -67,14 +67,14 @@ function matchRoute(role) {
 }
 
 /** Keeps the keyboard focus at the same place while the content is drawn again. */
-function redraw(container, draw) {
+function redraw(container, draw, settings) {
   const controls = () => [...container.querySelectorAll(FOCUSABLE)]
   const index = controls().indexOf(document.activeElement)
-  container.replaceChildren(...[draw()].flat(Infinity).filter(Boolean))
-  if (index >= 0) controls()[Math.min(index, controls().length - 1)]?.focus()
+  const isReplaced = replaceContent(container, [draw()].flat(Infinity).filter(Boolean), settings)
+  if (isReplaced && index >= 0) controls()[Math.min(index, controls().length - 1)]?.focus()
 }
 
-const session = createSession(login, { changed, reload: () => show({ focus: true }) })
+const session = createSession(login, { changed: () => changed(), reload: () => show({ focus: true }) })
 const context = {
   ...session,
   /** Opens a screen and keeps the message of the last action. */
@@ -85,24 +85,24 @@ const context = {
   /** Draws the content now and after every change of the data. */
   live(draw, properties = {}) {
     const container = el('div', properties)
-    redraws.push(() => redraw(container, draw))
+    redraws.push(settings => redraw(container, draw, settings))
     redraw(container, draw)
     return container
   },
-  refresh() { redraws.forEach(draw => draw()) },
+  refresh(settings) { redraws.forEach(draw => draw(settings)) },
   background(action, values) {
     action(store.state, values)
-    changed()
+    changed({ onlyIfChanged: true })
   },
 }
 
-function changed() {
+function changed(settings) {
   store.save()
-  drawShell()
-  context.refresh()
+  drawShell(settings)
+  context.refresh(settings)
 }
 
-function drawMenu(role, parent) {
+function drawMenu(role, parent, settings) {
   const pages = PAGES.filter(page => page[role])
   const groups = role === 'staff' ? [...new Set(pages.map(({ group }) => group))] : ['My cases']
   const items = pages.map(page => ({ ...page, group: role === 'staff' ? page.group : 'My cases' }))
@@ -114,17 +114,17 @@ function drawMenu(role, parent) {
       const isCurrent = path === parent || path === location.hash.slice(1)
       return el('li', {}, el('a', { href: `#${path}`, class: 'side-link', 'aria-current': isCurrent && 'page' }, label,
         open > 0 && el('span', { class: 'count' }, open, el('span', { class: 'sr-only' }, ' open'))))
-    })))))
+    })))), settings)
   menuButton.textContent = `Menu: ${items.find(({ path }) => path === parent)?.label ?? 'Start'}`
 }
 
 const roleOf = user => isStaff(user) ? 'staff' : 'player'
 const isLocked = () => Boolean(activeBan(store.state, login.account.id))
 
-function drawShell() {
-  drawAccounts(account, login, { withStaff: true })
+function drawShell(settings) {
+  drawAccounts(account, login, { withStaff: true, ...settings })
   byId('menu-area').hidden = isLocked()
-  if (!isLocked()) drawMenu(roleOf(login.account), matchRoute(roleOf(login.account))?.parent ?? location.hash.slice(1).split('?')[0])
+  if (!isLocked()) drawMenu(roleOf(login.account), matchRoute(roleOf(login.account))?.parent ?? location.hash.slice(1).split('?')[0], settings)
 }
 
 function restriction(user) {

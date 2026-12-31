@@ -31,15 +31,17 @@
   .facts dt { color: var(--color-muted); }
   .facts dd { overflow-wrap: anywhere; }
 
+  /* The menu takes a part of the screen, so the tables follow the width of the content. */
+  #scroll { container-type: inline-size; }
   .data-table { width: 100%; border-collapse: collapse; }
   .data-table td { overflow-wrap: break-word; }
   .data-table .button { white-space: nowrap; }
-  @media (width >= 64rem) {
+  @container (width >= 60rem) {
     .data-table th { padding: 0.5rem 0.75rem; text-align: left; font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); white-space: nowrap; }
     .data-table td { padding: 0.625rem 0.75rem; vertical-align: top; border-top: 1px solid var(--color-line); }
     .data-table tbody tr:hover { background: var(--color-surface); }
   }
-  @media (width < 64rem) {
+  @container (width < 60rem) {
     .data-table, .data-table tbody { display: grid; gap: 0.75rem; }
     .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .data-table tr { display: grid; gap: 0.5rem; padding: 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); }
