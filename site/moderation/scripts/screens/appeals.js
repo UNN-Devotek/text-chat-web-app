@@ -1,8 +1,9 @@
 import { addNote, askPlayer, assignAppeal, decideAppeal } from '../actions.js'
 import { area, button, el, field, form, formatTime, heading, input, link, muted, panel, radios, row, select, stack, table, time } from '../dom.js'
+import { evidenceList } from '../evidence.js'
 import { appealBadge, timeline, userLink } from '../parts.js'
 import { APPEAL_LENGTH, decisionBlock, find, isPending, isStaff, nameOf, RETRY_CHOICES } from '../rules.js'
-import { banFacts, evidenceList } from './bans.js'
+import { banFacts } from './bans.js'
 
 export function outcomeText(appeal) {
   const { until, retryAt } = appeal.decision

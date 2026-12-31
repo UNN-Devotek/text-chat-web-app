@@ -1,5 +1,5 @@
 import { button, confirmDialog, el, formatTime, heading, link, options } from './dom.js'
-import { activeBan, isKicked, isMuted, isPending, isStaff, RuleError } from './rules.js'
+import { activeBan, activeMute, isKicked, isPending, isStaff, RuleError } from './rules.js'
 import { appealDetail, appeals } from './screens/appeals.js'
 import { audit } from './screens/audit.js'
 import { banDetail, banForm, bans, evidence } from './screens/bans.js'
@@ -7,6 +7,7 @@ import { banned } from './screens/banned.js'
 import { channels, commands, feed } from './screens/chat.js'
 import { embeds, voice } from './screens/discord.js'
 import { autoModeration, names, violations } from './screens/filters.js'
+import { muteDetail, mutes } from './screens/mutes.js'
 import { applicationDetail, applications, myApplications, myReports, reportDetail, reports } from './screens/reports.js'
 import { profile, users } from './screens/users.js'
 import { store } from './store.js'
@@ -22,9 +23,10 @@ const PAGES = [
   { path: '/player-reports', group: 'Players', label: 'Player reports', staff: reports('player'), player: myReports('player'), count: countOpen('player') },
   { path: '/bug-reports', group: 'Players', label: 'Bug reports', staff: reports('bug'), player: myReports('bug'), count: countOpen('bug') },
   { path: '/applications', group: 'Players', label: 'Applications', staff: applications, player: myApplications, count: state => state.applications.filter(({ status }) => status === 'pending').length },
-  { path: '/bans', group: 'Bans', label: 'Bans', staff: bans },
-  { path: '/appeals', group: 'Bans', label: 'Appeals', staff: appeals, count: state => state.appeals.filter(appeal => isPending(state, appeal)).length },
-  { path: '/evidence', group: 'Bans', label: 'Evidence', staff: evidence },
+  { path: '/bans', group: 'Bans and mutes', label: 'Bans', staff: bans },
+  { path: '/mutes', group: 'Bans and mutes', label: 'Mutes', staff: mutes },
+  { path: '/appeals', group: 'Bans and mutes', label: 'Appeals', staff: appeals, count: state => state.appeals.filter(appeal => isPending(state, appeal)).length },
+  { path: '/evidence', group: 'Bans and mutes', label: 'Evidence', staff: evidence },
   { path: '/auto-moderation', group: 'Filters', label: 'Auto-moderation', staff: autoModeration },
   { path: '/violations', group: 'Filters', label: 'Violations', staff: violations },
   { path: '/names', group: 'Filters', label: 'Blocked names', staff: names },
@@ -39,6 +41,7 @@ const DETAILS = [
   { path: '/applications/:id', parent: '/applications', staff: applicationDetail },
   { path: '/bans/new', parent: '/bans', staff: banForm },
   { path: '/bans/:id', parent: '/bans', staff: banDetail },
+  { path: '/mutes/:id', parent: '/mutes', staff: muteDetail },
   { path: '/appeals/:id', parent: '/appeals', staff: appealDetail },
 ]
 
@@ -141,7 +144,7 @@ function drawMenu(role, parent) {
 
 function describe(user) {
   if (activeBan(store.state, user.id)) return `${user.name} (banned)`
-  if (isMuted(user)) return `${user.name} (muted)`
+  if (activeMute(store.state, user.id)) return `${user.name} (muted)`
   return isStaff(user) ? `${user.name} (${user.role})` : user.name
 }
 
@@ -165,7 +168,8 @@ function drawShell() {
 
 function restriction(user) {
   if (isKicked(user)) return `You were kicked from the chat. You can come back at ${formatTime(user.kickedUntil, 'time')}.`
-  if (isMuted(user)) return `You cannot write in the chat until ${formatTime(user.mutedUntil)}. Reason: ${user.muteReason}`
+  const mute = activeMute(store.state, user.id)
+  if (mute) return `You cannot write in the chat until ${formatTime(mute.until)}. Reason: ${mute.reason}`
   return null
 }
 

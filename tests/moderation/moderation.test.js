@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import * as actions from '../site/scripts/moderation/actions.js'
-import { checkMessage } from '../site/scripts/moderation/automod.js'
-import { activeBan, appealBlock, appealStatus, canSeeEvidence, DAY, decisionBlock, find, isMuted } from '../site/scripts/moderation/rules.js'
-import { SCRIPT, seed } from '../site/scripts/moderation/seed.js'
+import * as actions from '../../site/moderation/scripts/actions.js'
+import { checkMessage } from '../../site/moderation/scripts/automod.js'
+import { activeBan, activeMute, appealBlock, appealStatus, canSeeEvidence, DAY, decisionBlock, find } from '../../site/moderation/scripts/rules.js'
+import { SCRIPT, seed } from '../../site/moderation/scripts/seed.js'
 
 const NOW = 1_800_000_000_000
 const STATEMENT = 'I was not at the computer when this happened, please check the log.'
@@ -16,7 +16,7 @@ const banInput = userId => ({ userId, category: 'Spam', reason: 'Flood', days: 7
 
 test('the invented data refers only to entries that exist', () => {
   const { state } = setup()
-  for (const list of ['messages', 'reports', 'applications', 'bans', 'appeals', 'violations']) {
+  for (const list of ['messages', 'reports', 'applications', 'bans', 'mutes', 'appeals', 'violations']) {
     for (const { id, userId } of state[list]) assert.ok(find(state.users, userId), `${list} ${id}`)
   }
   state.appeals.forEach(({ banId, userId }) => assert.equal(find(state.bans, banId).userId, userId))
@@ -36,6 +36,26 @@ test('a ban needs evidence and only one can be active', () => {
   actions.ban(state, moderator, banInput(player.id), NOW)
   assert.throws(() => actions.ban(state, moderator, banInput(player.id), NOW), /already banned/)
   assert.equal(activeBan(state, player.id, NOW + 8 * DAY), undefined)
+})
+
+test('a mute needs evidence, ends by itself and keeps its record', () => {
+  const { state, moderator, player } = setup()
+  const input = { userId: player.id, minutes: 60, reason: 'Flood', evidence: [{ type: 'text', text: 'log' }] }
+  assert.throws(() => actions.mute(state, moderator, { ...input, evidence: [] }, NOW), /evidence/)
+  const mute = actions.mute(state, moderator, input, NOW)
+  assert.throws(() => actions.mute(state, moderator, input, NOW), /already muted/)
+  assert.equal(activeMute(state, player.id, NOW + DAY), undefined)
+  actions.unmute(state, moderator, { muteId: mute.id, reason: 'Sorry' }, NOW)
+  assert.equal(activeMute(state, player.id, NOW), undefined)
+  assert.equal(state.mutes[0].evidence.length, 1)
+})
+
+test('only people who can see the evidence can add to it', () => {
+  const { state, admin, moderator } = setup()
+  const add = actor => actions.addEvidence(state, actor, { list: 'mutes', id: 't1', evidence: [{ type: 'text', text: 'more' }] }, NOW)
+  assert.throws(() => add(moderator), /Only admins/)
+  add(admin)
+  assert.equal(find(state.mutes, 't1').evidence.length, 3)
 })
 
 test('moderators see only the evidence of their own bans', () => {
@@ -112,6 +132,7 @@ test('the filters match words, links and mentions, but not allowed or partial on
   assert.deepEqual(matched(state, 'my passwords'), [])
   assert.deepEqual(matched(state, 'my password'), ['Account phishing'])
   assert.deepEqual(matched(state, 'my password', { channelId: 'c5' }), [])
+  assert.deepEqual(matched(state, 'see evil.example', { userId: 'u06' }), [])
 })
 
 test('the classifier only logs in test mode and replaces the word lists when it enforces', () => {
@@ -128,7 +149,19 @@ test('a blocked message does not reach the chat and can mute its sender', () => 
   const before = state.messages.length
   actions.receiveMessage(state, { userId: player.id, channelId: 'c2', text: 'free caps' }, NOW)
   assert.equal(state.messages.length, before)
-  assert.ok(isMuted(player, NOW))
+  const mute = activeMute(state, player.id, NOW)
+  assert.equal(mute.evidence[0].text, '[Trade] DustyHarlan: free caps')
+  assert.equal(mute.byId, null)
   actions.receiveMessage(state, { userId: player.id, channelId: 'c2', text: 'hello' }, NOW)
   assert.equal(state.messages.length, before)
+})
+
+test('moderators can switch a rule but not edit lists or settings', () => {
+  const { state, moderator } = setup()
+  actions.switchRule(state, moderator, { id: 'k1', enabled: false })
+  assert.equal(find(state.rules, 'k1').enabled, false)
+  for (const list of ['rules', 'words', 'channels', 'commands', 'names']) {
+    assert.throws(() => actions.removeItem(state, moderator, { list, id: state[list][0].id }), /Only admins/, list)
+  }
+  assert.throws(() => actions.saveSettings(state, moderator, { settings: {}, name: 'Spam' }), /Only admins/)
 })

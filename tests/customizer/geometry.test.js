@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { anchorPosition, clampPosition, fullRect, resizeRect, visibleArea } from '../site/scripts/customizer/geometry.js'
-import { defaultSettings } from '../site/scripts/customizer/schema.js'
+import { anchorPosition, clampPosition, fullRect, resizeRect, visibleArea } from '../../site/customize/scripts/geometry.js'
+import { defaultSettings } from '../../site/customize/scripts/schema.js'
 
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.01, `${actual} is not ${expected}`)
 

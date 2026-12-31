@@ -1,20 +1,23 @@
 import { DAY, MINUTE } from './rules.js'
 
 const HOUR = 60 * MINUTE
-export const VERSION = 1
+export const VERSION = 3
 
 /** Every person, message and case is invented. Times are relative, so the demo always looks current. */
 export function seed(now = Date.now()) {
   const ago = time => now - time
   const person = (id, name, role, joinedDays, more = {}) => ({
     id, name, role, joinedAt: ago(joinedDays * DAY), gameName: name, discord: name.toLowerCase().replace(/\W/g, ''),
-    mutedUntil: null, muteReason: null, kickedUntil: null, eventsMuted: false, ...more,
+    kickedUntil: null, eventsMuted: false, discordRoles: [], ...more,
   })
   const text = (id, body, time) => ({ id, type: 'text', text: body, createdAt: ago(time) })
   const capture = (id, name, lines, time) => ({ id, type: 'picture', name, lines, createdAt: ago(time) })
   const ban = (id, number, userId, byId, category, reason, time, days, evidence, more = {}) => ({
     id, number, userId, byId, category, reason, createdAt: ago(time), until: days === null ? null : ago(time) + days * DAY,
     reversedAt: null, reversedById: null, reverseReason: null, evidence, ...more,
+  })
+  const mute = (id, number, userId, byId, reason, time, length, evidence, more = {}) => ({
+    id, number, userId, byId, reason, createdAt: ago(time), until: ago(time) + length, reversedAt: null, reversedById: null, reverseReason: null, evidence, ...more,
   })
   const appeal = (id, number, banId, userId, time, status, statement, more = {}) => ({
     id, number, banId, userId, createdAt: ago(time), status, statement, pictures: [], assigneeId: null, entries: [], decision: null, ...more,
@@ -24,7 +27,7 @@ export function seed(now = Date.now()) {
     id, number, type, userId, createdAt: ago(time), status, text: body, involved, pictures,
   })
   const message = (id, userId, channelId, time, body) => ({ id, userId, channelId, text: body, createdAt: ago(time) })
-  const rule = (id, name, trigger, enabled, actions, more = {}) => ({ id, name, trigger, enabled, actions, exemptChannels: [], timeoutSeconds: 600, ...more })
+  const rule = (id, name, trigger, enabled, actions, more = {}) => ({ id, name, trigger, enabled, actions, exemptChannels: [], exemptRoles: [], timeoutSeconds: 600, ...more })
   const violation = (id, userId, channelId, time, ruleName, trigger, matched, body, actions, scores) => ({
     id, userId, channelId, createdAt: ago(time), rule: ruleName, trigger, matched, text: body, actions, scores,
   })
@@ -36,10 +39,10 @@ export function seed(now = Date.now()) {
 
   return {
     version: VERSION,
-    counters: { ban: 1048, appeal: 215, report: 731 },
+    counters: { ban: 1048, mute: 516, appeal: 215, report: 731 },
     settings: {
       spamLimit: 6, spamSeconds: 10, logChannel: 'mod-log', eventsMuted: false,
-      ai: { enabled: true, mode: 'shadow', thresholds: {} },
+      ai: { enabled: true, mode: 'shadow', thresholds: {}, nameThresholds: {} },
       voice: { enabled: true, lobby: 'Join to create', category: 'Voice rooms', template: "{user}'s channel" },
     },
     users: [
@@ -48,10 +51,10 @@ export function seed(now = Date.now()) {
       person('u03', 'PaperLantern', 'moderator', 251),
       person('u04', 'MoleMinerMo', 'moderator', 190),
       person('u05', 'DustyHarlan', 'player', 173),
-      person('u06', 'CranberryJoe', 'player', 160, { gameName: 'xCranJoex' }),
+      person('u06', 'CranberryJoe', 'player', 160, { discordRoles: ['Trader'], gameName: 'xCranJoex' }),
       person('u07', 'VaultKettle', 'player', 142),
       person('u08', 'ToasterOracle', 'player', 121, { discord: null }),
-      person('u09', 'BrahminBaron', 'player', 98, { mutedUntil: now + 5 * HOUR, muteReason: 'Kept posting in capitals after a warning' }),
+      person('u09', 'BrahminBaron', 'player', 98),
       person('u10', 'LeakyCanteen', 'player', 87),
       person('u11', 'NukaNapkin', 'player', 80, { gameName: null }),
       person('u12', 'FogCrawlerFran', 'player', 66),
@@ -101,6 +104,18 @@ export function seed(now = Date.now()) {
       ]),
       ban('b6', 1032, 'u10', 'u04', 'Adult content', 'Posted explicit text in the Help channel.', 45 * DAY, 7, [text('e8', 'Two messages removed by the word filter, one by hand.', 45 * DAY)]),
     ],
+    mutes: [
+      mute('t1', 515, 'u09', 'u04', 'Kept posting in capitals after a warning.', 19 * HOUR, 24 * HOUR, [
+        capture('e11', 'global-channel.png', [['c1', 'BrahminBaron', 'WHO WANTS TO SEE MY BRAHMIN'], ['c1', 'MoleMinerMo', 'Please turn off the capitals.'], ['c1', 'BrahminBaron', 'NO']], 19 * HOUR),
+        text('e12', '[Trade] BrahminBaron: BRAHMIN FOR SALE\n[Trade] BrahminBaron: BEST BRAHMIN\n[Help] BrahminBaron: NOBODY HELPS ME', 19 * HOUR),
+      ]),
+      mute('t2', 514, 'u13', null, 'Broke the rule "Caps sellers"', 2 * DAY + 5 * MINUTE, 10 * MINUTE, [text('e13', '[Trade] CapsGoblin: CHEAP CAPS fast delivery >> caps-market.example', 2 * DAY)]),
+      mute('t3', 511, 'u14', 'u03', 'Insulted another player.', 5 * DAY, 6 * HOUR, [
+        capture('e14', 'trade-insult.png', [['c2', 'SirMoleRat', 'nobody buy from this clown'], ['c2', 'MothmanMaeve', 'Leave them alone.']], 5 * DAY),
+      ]),
+      mute('t4', 503, 'u08', 'u03', 'Repeated the same message in Help.', 16 * DAY, 24 * HOUR, [text('e15', '[Help] ToasterOracle: The toaster knows. (nine times)', 16 * DAY)],
+        { reversedAt: ago(16 * DAY - HOUR), reversedById: 'u02', reverseReason: 'The mod sent the message again by mistake. See report #719.' }),
+    ],
     appeals: [
       appeal('a1', 214, 'b1', 'u13', 9 * HOUR, 'open', 'My account was taken over. I had the same password on another site. I changed it yesterday and turned on two-step sign-in. I never sold caps and I would like to come back to the trade channel.'),
       appeal('a2', 213, 'b2', 'u14', 2 * DAY, 'waiting', 'It was an argument between two people and only I was banned. Thirty days is too long for that.', {
@@ -143,7 +158,7 @@ export function seed(now = Date.now()) {
     rules: [
       rule('k1', 'Threats and hate', 'ai', true, ['block', 'alert']),
       rule('k2', 'Caps sellers', 'preset', true, ['block', 'alert', 'timeout'], { presets: ['scams'], allowed: [] }),
-      rule('k3', 'Unknown links', 'link', true, ['block'], { allowed: ['fo76.chat', 'nexusmods.com', 'youtube.com'] }),
+      rule('k3', 'Unknown links', 'link', true, ['block'], { allowed: ['fo76.chat', 'nexusmods.com', 'youtube.com'], exemptRoles: ['Trader'] }),
       rule('k4', 'Mention spam', 'mentions', true, ['block', 'timeout'], { limit: 4 }),
       rule('k5', 'Mild swearing', 'preset', false, ['alert'], { presets: ['profanity'], allowed: [] }),
       rule('k6', 'Account phishing', 'keyword', true, ['alert'], { keywords: ['account name', 'password'], expressions: ['log ?in for (free|caps)'], allowed: [], exemptChannels: ['c5'] }),
@@ -190,8 +205,8 @@ export function seed(now = Date.now()) {
       audit('h02', 26 * HOUR, 'u01', 'ask player', 'Appeal #213'),
       audit('h03', 45 * HOUR, 'u01', 'assign appeal', 'Appeal #213', 'To OvercastIda'),
       audit('h04', 2 * DAY, 'u03', 'ban', 'CapsGoblin', 'Advertised a site that sells caps for real money, after two warnings.'),
-      audit('h05', 2 * DAY + 5 * MINUTE, null, 'automatic mute', 'CapsGoblin', 'Caps sellers'),
-      audit('h06', 19 * HOUR, 'u04', 'mute', 'BrahminBaron', 'Kept posting in capitals after a warning'),
+      audit('h05', 2 * DAY + 5 * MINUTE, null, 'automatic mute', 'CapsGoblin', 'Broke the rule "Caps sellers"'),
+      audit('h06', 19 * HOUR, 'u04', 'mute', 'BrahminBaron', 'Kept posting in capitals after a warning.'),
       audit('h07', 4 * DAY, 'u02', 'ban', 'SirMoleRat', 'Followed another player through three channels with insults.'),
       audit('h08', 6 * DAY, 'u04', 'ban', 'TinfoilTed', 'Posted a slur in the Global channel.'),
       audit('h09', 9 * DAY, 'u01', 'appeal accepted', 'Appeal #212', 'Your brother confirmed the story.'),

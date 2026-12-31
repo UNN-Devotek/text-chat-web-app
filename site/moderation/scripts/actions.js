@@ -1,6 +1,6 @@
 import { checkMessage, isValidPattern, muteLength } from './automod.js'
 import {
-  activeBan, APPEAL_LENGTH, appealBlock, BAN_CATEGORIES, DAY, decisionBlock, find, isActive, isAdmin, isMuted, isPending, isStaff,
+  activeBan, activeMute, APPEAL_LENGTH, appealBlock, BAN_CATEGORIES, canSeeEvidence, chatLine, DAY, decisionBlock, find, isActive, isAdmin, isPending, isStaff,
   MINUTE, nameOf, requireThat,
 } from './rules.js'
 
@@ -25,6 +25,9 @@ function log(state, actor, action, target, reason = '', now = Date.now()) {
   state.audit.length = Math.min(state.audit.length, KEPT.audit)
 }
 
+const needEvidence = evidence => requireThat(evidence.length, 'Add at least one piece of evidence, as text or as a picture.')
+const stamp = (evidence, now) => evidence.map(item => ({ id: newId(), createdAt: now, ...item }))
+
 function target(state, actor, userId) {
   needStaff(actor)
   const user = find(state.users, userId)
@@ -42,17 +45,40 @@ export function kick(state, actor, { userId, reason }, now = Date.now()) {
   log(state, actor, 'kick', user.name, clean, now)
 }
 
-export function mute(state, actor, { userId, minutes, reason }, now = Date.now()) {
-  const user = target(state, actor, userId)
-  user.muteReason = needText(reason, 'Enter a reason.', 500)
-  user.mutedUntil = now + Math.min(minutes * MINUTE, LONGEST_MUTE)
-  log(state, actor, 'mute', user.name, user.muteReason, now)
+function createMute(state, actor, { userId, length, reason, evidence }, now) {
+  const entry = {
+    id: newId(), number: state.counters.mute++, userId, byId: actor?.id ?? null, reason, createdAt: now, until: now + Math.min(length, LONGEST_MUTE),
+    reversedAt: null, reversedById: null, reverseReason: null, evidence: stamp(evidence, now),
+  }
+  state.mutes.unshift(entry)
+  log(state, actor, actor ? 'mute' : 'automatic mute', nameOf(state, userId), reason, now)
+  return entry
 }
 
-export function unmute(state, actor, { userId }, now = Date.now()) {
+export function mute(state, actor, { userId, minutes, reason, evidence }, now = Date.now()) {
   const user = target(state, actor, userId)
-  user.mutedUntil = null
-  log(state, actor, 'unmute', user.name, '', now)
+  requireThat(!activeMute(state, userId, now), `${user.name} is already muted.`)
+  const clean = needText(reason, 'Enter a reason.', 500)
+  needEvidence(evidence)
+  return createMute(state, actor, { userId, length: minutes * MINUTE, reason: clean, evidence }, now)
+}
+
+export function unmute(state, actor, { muteId, reason }, now = Date.now()) {
+  needStaff(actor)
+  const entry = find(state.mutes, muteId)
+  requireThat(isActive(entry, now), 'This mute has already ended.')
+  const clean = needText(reason, 'Enter a reason.', 500)
+  Object.assign(entry, { reversedAt: now, reversedById: actor.id, reverseReason: clean })
+  log(state, actor, 'unmute', nameOf(state, entry.userId), clean, now)
+}
+
+/** `list` is "bans" or "mutes". */
+export function addEvidence(state, actor, { list, id, evidence }, now = Date.now()) {
+  const entry = find(state[list], id)
+  requireThat(canSeeEvidence(actor, entry), 'Only admins and the person who issued this can add evidence.')
+  needEvidence(evidence)
+  entry.evidence.push(...stamp(evidence, now))
+  log(state, actor, 'add evidence', `${list === 'bans' ? 'Ban' : 'Mute'} #${entry.number}`, '', now)
 }
 
 export function muteEvents(state, actor, { userId, muted }) {
@@ -78,7 +104,7 @@ export function deleteUser(state, actor, { userId }) {
   const user = target(state, actor, userId)
   needAdmin(actor)
   const mine = item => item.userId === userId
-  for (const list of ['messages', 'reports', 'applications', 'appeals', 'violations', 'bans']) state[list] = state[list].filter(item => !mine(item))
+  for (const list of ['messages', 'reports', 'applications', 'appeals', 'violations', 'bans', 'mutes']) state[list] = state[list].filter(item => !mine(item))
   state.users = state.users.filter(({ id }) => id !== userId)
   log(state, actor, 'delete account', user.name)
 }
@@ -91,11 +117,11 @@ export function ban(state, actor, { userId, category, reason, days, evidence }, 
   requireThat(BAN_CATEGORIES.includes(category), 'Pick a category.')
   const clean = needText(reason, 'Enter a reason.')
   requireThat(days === null || (Number.isInteger(days) && days >= 1 && days <= 3650), 'Enter 1 to 3650 days, or pick a permanent ban.')
-  requireThat(evidence.length, 'Add at least one piece of evidence, as text or as a picture.')
+  needEvidence(evidence)
   const entry = {
     id: newId(), number: state.counters.ban++, userId, category, reason: clean, createdAt: now, byId: actor.id,
     until: days === null ? null : now + days * DAY, reversedAt: null, reversedById: null, reverseReason: null,
-    evidence: evidence.map(item => ({ id: newId(), createdAt: now, ...item })),
+    evidence: stamp(evidence, now),
   }
   state.bans.unshift(entry)
   log(state, actor, 'ban', user.name, clean, now)
@@ -252,16 +278,13 @@ export function deleteMessage(state, actor, { messageId, reason }) {
 /** Runs a new chat message through the automatic moderation. */
 export function receiveMessage(state, { userId, channelId, text, scores }, now = Date.now()) {
   const user = find(state.users, userId)
-  if (!user || !find(state.channels, channelId) || activeBan(state, userId, now) || isMuted(user, now)) return
+  if (!user || !find(state.channels, channelId) || activeBan(state, userId, now) || activeMute(state, userId, now)) return
   const message = { id: newId(), userId, channelId, text, scores, createdAt: now }
   const violations = checkMessage(state, message)
-  for (const violation of violations) {
-    state.violations.unshift({ id: newId(), createdAt: now, userId, channelId, text, scores, ...violation })
-    const length = isStaff(user) ? 0 : muteLength(violation)
-    if (length) {
-      Object.assign(user, { mutedUntil: now + length, muteReason: `Automatic: ${violation.rule}` })
-      log(state, null, 'automatic mute', user.name, violation.rule, now)
-    }
+  state.violations.unshift(...violations.map(violation => ({ id: newId(), createdAt: now, userId, channelId, text, scores, ...violation })))
+  const [strictest] = violations.toSorted((a, b) => muteLength(b) - muteLength(a))
+  if (strictest && muteLength(strictest) && !isStaff(user)) {
+    createMute(state, null, { userId, length: muteLength(strictest), reason: `Broke the rule "${strictest.rule}"`, evidence: [{ type: 'text', text: chatLine(state, message) }] }, now)
   }
   if (!violations.some(({ actions }) => actions.includes('block'))) state.messages.push(message)
   state.messages = state.messages.slice(-KEPT.messages)
@@ -270,7 +293,7 @@ export function receiveMessage(state, { userId, channelId, text, scores }, now =
 
 // Lists that staff edit
 
-const EDITORS = { channels: needStaff, commands: needStaff, rules: needStaff, words: needStaff, names: needAdmin, embeds: needStaff, panels: needStaff }
+const EDITORS = { channels: needAdmin, commands: needAdmin, rules: needAdmin, words: needAdmin, names: needAdmin, embeds: needStaff, panels: needStaff }
 const LABELS = { channels: 'channel', commands: 'command', rules: 'rule', words: 'word filter', names: 'blocked name', embeds: 'embed', panels: 'role panel' }
 const titleOf = item => item.name ?? item.trigger ?? item.phrase ?? item.pattern ?? ''
 
@@ -315,14 +338,22 @@ export function removeItem(state, actor, { list, id }) {
   log(state, actor, `delete ${LABELS[list]}`, titleOf(item))
 }
 
-export function saveSettings(state, actor, { settings, name }) {
+/** Moderators can turn a rule on or off, but not change it. */
+export function switchRule(state, actor, { id, enabled }) {
   needStaff(actor)
+  const rule = find(state.rules, id)
+  rule.enabled = enabled
+  log(state, actor, enabled ? 'turn on rule' : 'turn off rule', rule.name)
+}
+
+export function saveSettings(state, actor, { settings, name }) {
+  needAdmin(actor)
   Object.assign(state.settings, settings)
   log(state, actor, 'change settings', name)
 }
 
 export function saveApplyFields(state, actor, { fields }) {
-  needStaff(actor)
+  needAdmin(actor)
   requireThat(fields.length && fields.every(({ label }) => label.trim()), 'Every question needs a label.')
   state.applyFields = fields
   log(state, actor, 'edit command', '/apply')

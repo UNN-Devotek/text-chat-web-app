@@ -1,4 +1,4 @@
-import { DAY } from './rules.js'
+import { DAY, find } from './rules.js'
 
 export const TRIGGERS = {
   ai: 'AI classifier', keyword: 'Keyword', preset: 'Word list', mentions: 'Mention spam', link: 'Link', spam: 'Spam',
@@ -9,6 +9,8 @@ export const PRESETS = {
   insults: ['idiot', 'moron', 'loser'],
   scams: ['free caps', 'cheap caps', 'caps for cash'],
 }
+/** Names have lower limits, because everyone sees a name all the time. */
+export const DEFAULT_NAME_THRESHOLDS = { 'hate/threatening': 0.4, 'harassment/threatening': 0.5, hate: 0.5, harassment: 0.7 }
 export const DEFAULT_THRESHOLDS = { 'hate/threatening': 0.9, 'harassment/threatening': 0.9, hate: 0.95, harassment: 0.95 }
 
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -63,8 +65,13 @@ const MATCHERS = {
 /** While the classifier enforces, it replaces the word lists and the word filter. */
 const isEnforcing = ({ settings: { ai } }) => ai.enabled && ai.mode === 'enforce'
 
+function isExempt(state, rule, { channelId, userId }) {
+  const roles = find(state.users, userId)?.discordRoles ?? []
+  return rule.exemptChannels.includes(channelId) || roles.some(role => rule.exemptRoles.includes(role))
+}
+
 function checkRule(state, rule, message) {
-  if (!rule.enabled || rule.exemptChannels.includes(message.channelId) || (rule.trigger === 'preset' && isEnforcing(state))) return null
+  if (!rule.enabled || isExempt(state, rule, message) || (rule.trigger === 'preset' && isEnforcing(state))) return null
   const matched = MATCHERS[rule.trigger](state, rule, message)
   if (!matched) return null
   const shadow = rule.trigger === 'ai' && state.settings.ai.mode === 'shadow'

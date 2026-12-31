@@ -2,7 +2,8 @@
 
 `/moderation/` shows a moderation dashboard with invented accounts and data. It has no login, no server and no
 connection to a real chat. The screens and rules come from [Fallout Chat Mod](https://github.com/UNN-Devotek/FCM-Fallout-Chat-Mod).
-The appeals are new.
+The appeals and the evidence of mutes are new.
+A real version needs the [API](api.md) and the [Discord bot](discord-bot.md).
 
 ## Demo behavior
 
@@ -21,7 +22,7 @@ All names, messages and cases must stay invented. The page has `noindex`.
 | --- | --- |
 | Chat | Live feed, channels, commands |
 | Players | Users, profile, player reports, bug reports, applications |
-| Bans | Bans, new ban, ban details, appeals, evidence |
+| Bans and mutes | Bans, new ban, ban details, mutes, mute details, appeals, evidence |
 | Filters | Auto-moderation (rules, word filter, spam, settings), violations, blocked names |
 | Discord | Voice channels, embeds |
 | System | Audit log |
@@ -31,13 +32,24 @@ All names, messages and cases must stay invented. The page has `noindex`.
 
 | Action | Moderator | Admin, owner |
 | --- | --- | --- |
-| Mute, kick, ban, remove a ban, reports, filters | Yes | Yes |
-| See evidence | Own bans | All |
+| Mute, kick, ban, remove a ban or mute, reports, applications | Yes | Yes |
+| Turn a filter rule on or off, voice channels, embeds | Yes | Yes |
+| Edit rules, word filter, spam limits, classifier, channels, commands | No | Yes |
+| See and add evidence | Own bans and mutes, and those of the filters | All |
 | Ask a player, add notes to an appeal | Yes | Yes |
 | Decide an appeal | No | Yes, if another person issued the ban |
 | Wipe or delete an account, blocked names, mute announcements for everyone | No | Yes |
 
-Staff accounts cannot be muted, kicked or banned. A ban needs a reason and at least one piece of evidence.
+Staff accounts cannot be muted, kicked or banned.
+
+## Evidence
+
+- A ban and a mute need a reason and at least one chat log or picture.
+- "Mute" and "Ban" in the live feed put the message into the chat log.
+- A mute from an automatic filter has the blocked message as evidence.
+- "Ban instead" on a mute copies its evidence to the ban.
+- Staff can add evidence later. Nobody can remove it.
+- Bans and mutes keep their record and evidence after they end.
 
 ## Appeals
 
@@ -60,7 +72,7 @@ A banned player sees only the ban page. An appeal belongs to one ban.
 
 ## Modules
 
-`site/scripts/moderation/`:
+`site/moderation/scripts/`:
 
 | Module | Responsibility | Uses the page |
 | --- | --- | --- |
@@ -69,7 +81,7 @@ A banned player sees only the ban page. An appeal belongs to one ban.
 | `automod.js` | Checks a message against the filters | No |
 | `seed.js` | Invented data | No |
 | `store.js` | Data of the browser tab | Storage |
-| `dom.js`, `parts.js`, `pictures.js`, `markdown.js` | Elements that the screens share | Yes |
+| `dom.js`, `parts.js`, `evidence.js`, `pictures.js`, `markdown.js` | Elements that the screens share | Yes |
 | `screens/` | One function for each screen | Yes |
 | `main.js` | Navigation, account, drawing | Yes |
 

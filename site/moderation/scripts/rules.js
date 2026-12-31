@@ -18,7 +18,7 @@ export const isStaff = user => isAdmin(user) || user?.role === 'moderator'
 export const find = (list, id) => list.find(item => item.id === id)
 export const nameOf = (state, userId) => userId ? find(state.users, userId)?.name ?? 'Deleted account' : 'System'
 
-/** A temporary ban ends by itself, so its state depends on the time. */
+/** Works for bans and mutes. They end by themselves, so the state depends on the time. */
 export function banStatus(ban, now = Date.now()) {
   if (ban.reversedAt) return 'reversed'
   if (ban.until && ban.until <= now) return 'expired'
@@ -27,11 +27,13 @@ export function banStatus(ban, now = Date.now()) {
 
 export const isActive = (ban, now) => ['temporary', 'permanent'].includes(banStatus(ban, now))
 export const activeBan = (state, userId, now) => state.bans.find(ban => ban.userId === userId && isActive(ban, now))
-export const isMuted = (user, now = Date.now()) => user.mutedUntil > now
+export const activeMute = (state, userId, now) => state.mutes.find(mute => mute.userId === userId && isActive(mute, now))
 export const isKicked = (user, now = Date.now()) => user.kickedUntil > now
 
-/** Moderators see only the evidence of their own bans. */
-export const canSeeEvidence = (actor, ban) => isAdmin(actor) || (isStaff(actor) && ban.byId === actor.id)
+/** Moderators see only the evidence of the bans and mutes that they or the filters issued. */
+export const canSeeEvidence = (actor, item) => isAdmin(actor) || (isStaff(actor) && [actor.id, null].includes(item.byId))
+
+export const chatLine = (state, { channelId, userId, text }) => `[${find(state.channels, channelId)?.name ?? 'Chat'}] ${nameOf(state, userId)}: ${text}`
 
 /** An appeal without a decision closes when its ban ends in another way. */
 export function appealStatus(state, appeal, now = Date.now()) {

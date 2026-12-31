@@ -1,7 +1,9 @@
-import { deleteUser, kick, mute, muteAllEvents, muteEvents, unmute, wipe } from '../actions.js'
-import { badge, button, confirmDialog, el, facts, field, formDialog, heading, input, link, muted, panel, row, select, stack, table, time } from '../dom.js'
+import { deleteUser, kick, muteAllEvents, muteEvents, wipe } from '../actions.js'
+import { badge, button, confirmDialog, el, facts, field, formDialog, heading, input, link, muted, panel, row, stack, table, time } from '../dom.js'
+import { describeEvidence } from '../evidence.js'
 import { appealBadge, banBadge, timeline, userLink } from '../parts.js'
-import { activeBan, find, isAdmin, isKicked, isMuted, isStaff, MUTE_LENGTHS } from '../rules.js'
+import { activeBan, activeMute, find, isAdmin, isKicked, isStaff } from '../rules.js'
+import { muteDialog, unmuteDialog } from './mutes.js'
 
 export function kickDialog(context, user) {
   const reason = input({ maxlength: 500 })
@@ -9,18 +11,10 @@ export function kickDialog(context, user) {
     [el('p', {}, 'The player leaves the chat and can come back after 5 minutes.'), field('Reason', reason)])
 }
 
-export function muteDialog(context, user) {
-  const length = select(MUTE_LENGTHS)
-  const reason = input({ maxlength: 500 })
-  formDialog(`Mute ${user.name}`, 'Mute', () =>
-    context.act(mute, { userId: user.id, minutes: Number(length.value), reason: reason.value }, `${user.name} is muted.`),
-  [field('Length', length), field('Reason', reason, 'The player sees this text.')])
-}
-
 function statusBadges(state, user) {
   const ban = activeBan(state, user.id)
   const badges = [
-    ban && banBadge(ban), isMuted(user) && badge('Muted', 'warning'), isKicked(user) && badge('Kicked', 'warning'),
+    ban && banBadge(ban), activeMute(state, user.id) && badge('Muted', 'warning'), isKicked(user) && badge('Kicked', 'warning'),
     user.eventsMuted && badge('Announcements muted', 'warning'),
   ].filter(Boolean)
   return badges.length ? badges : badge('OK', 'active')
@@ -30,9 +24,10 @@ export function memberActions(context, user) {
   if (isStaff(user)) return muted('Protected')
   const { state, act, press } = context
   const ban = activeBan(state, user.id)
+  const mute = activeMute(state, user.id)
   const settings = { small: true, subject: user.name }
-  const lengths = isMuted(user)
-    ? button('Unmute', () => press(unmute, { userId: user.id }, `${user.name} can write again.`), settings)
+  const lengths = mute
+    ? button('Unmute', () => unmuteDialog(context, mute), settings)
     : button('Mute', () => muteDialog(context, user), settings)
   return row(
     !ban && lengths,
@@ -43,7 +38,7 @@ export function memberActions(context, user) {
       press(muteEvents, { userId: user.id, muted: !user.eventsMuted }, 'Saved.'), settings),
     isAdmin(context.me) && button('Wipe', () => confirmDialog(`Wipe ${user.name}?`, 'This removes all names from the account. You cannot undo it.', 'Wipe account',
       () => act(wipe, { userId: user.id }, 'The names are removed.')), { ...settings, tone: 'danger' }),
-    isAdmin(context.me) && button('Delete', () => confirmDialog(`Delete ${user.name}?`, 'This removes the account with its messages, reports, bans and appeals. You cannot undo it.', 'Delete account',
+    isAdmin(context.me) && button('Delete', () => confirmDialog(`Delete ${user.name}?`, 'This removes the account with its messages, reports, bans, mutes and appeals. You cannot undo it.', 'Delete account',
       () => act(deleteUser, { userId: user.id }, 'The account is deleted.')), { ...settings, tone: 'danger' }),
   )
 }
@@ -79,16 +74,18 @@ function messageHistory(context, user) {
     : muted('No messages.'))
 }
 
-function caseHistory(context, user) {
-  const { state } = context
-  const bans = state.bans.filter(({ userId }) => userId === user.id)
+function caseHistory({ state }, user) {
+  const kinds = [['bans', 'Ban'], ['mutes', 'Mute']]
+  const cases = kinds.flatMap(([list, label]) => state[list].filter(({ userId }) => userId === user.id).map(item => ({ ...item, list, label })))
+    .sort((a, b) => b.createdAt - a.createdAt)
   const columns = [
-    { label: 'Ban', cell: ban => link(`/bans/${ban.id}`, `#${ban.number}`) },
-    { label: 'Category', cell: ban => ban.category },
-    { label: 'Status', cell: ban => banBadge(ban) },
-    { label: 'Date', cell: ban => time(ban.createdAt, 'date') },
+    { label: 'Case', cell: ({ list, id, label, number }) => link(`/${list}/${id}`, `${label} #${number}`) },
+    { label: 'Reason', cell: ({ reason }) => reason },
+    { label: 'Status', cell: banBadge },
+    { label: 'Evidence', cell: describeEvidence },
+    { label: 'Date', cell: ({ createdAt }) => time(createdAt, 'date') },
   ]
-  return panel(el('h2', { class: 'mb-3 text-lg' }, 'Bans'), bans.length ? table(columns, bans) : muted('No bans.'))
+  return panel(el('h2', { class: 'mb-3 text-lg' }, 'Bans and mutes'), cases.length ? table(columns, cases) : muted('None.'))
 }
 
 function ownAppeals({ state, me }) {
@@ -104,11 +101,12 @@ export function profile(context) {
   if (!canSee || !find(context.state.users, id)) return undefined
   const summary = () => {
     const user = find(context.state.users, id)
+    const mute = activeMute(context.state, id)
     return panel(facts([
       ['Role', user.role], ['Status', isStaff(user) ? badge('OK', 'active') : row(statusBadges(context.state, user))],
       ['In-game name', user.gameName ?? 'Unknown'], ['Discord', user.discord ? `@${user.discord}` : 'Not linked'],
       ['Joined', time(user.joinedAt, 'date')],
-      isMuted(user) && ['Muted until', time(user.mutedUntil), `. ${user.muteReason}`],
+      mute && ['Muted until', time(mute.until), `. ${mute.reason}`],
     ]), isStaff(me) && !isMine && el('div', { class: 'mt-4' }, memberActions({ ...context, me }, user)))
   }
   const user = find(context.state.users, id)

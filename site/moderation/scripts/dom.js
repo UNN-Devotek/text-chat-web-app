@@ -40,7 +40,7 @@ export function heading(title, description, ...actions) {
     el('div', { class: 'min-w-0' },
       el('h1', { class: 'text-xl', tabindex: '-1' }, title),
       description && el('p', { class: 'mt-2 max-w-reading text-muted' }, description)),
-    actions.length > 0 && row(...actions))
+    actions.some(Boolean) && row(...actions))
 }
 
 /** On a narrow screen each row becomes a card, which shows the column names. */

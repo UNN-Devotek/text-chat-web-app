@@ -16,7 +16,7 @@ The site runs at https://fo76.dev-land.site. A merge into `dev` deploys it.
 | Files | Browser | Cloudflare |
 | --- | --- | --- |
 | Pages, scripts, styles, themes | Asks the server each time | 5 minutes |
-| `/fonts/`, `/scenes/` | 30 days | 30 days |
+| Folders `fonts/`, `scenes/` | 30 days | 30 days |
 
 - Cloudflare does not cache pages by default. Add a cache rule for the host with `Eligible for cache` and the TTL of the origin.
 - Set `Browser Cache TTL` to `Respect Existing Headers`.

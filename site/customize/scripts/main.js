@@ -1,4 +1,4 @@
-import themes from '../../themes.json' with { type: 'json' }
+import themes from '../themes.json' with { type: 'json' }
 import { drawChat } from './chatView.js'
 import { applyTheme, defaultDesign, hasTheme, isScreenSide, readDesign, SCREEN_LIMITS } from './design.js'
 import { makeDraggable, rectToBox } from './dragging.js'

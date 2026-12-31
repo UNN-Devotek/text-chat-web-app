@@ -1,9 +1,10 @@
 import { deleteMessage, receiveMessage, removeItem, saveApplyFields, saveItem } from '../actions.js'
 import { area, badge, button, check, confirmDialog, el, field, formDialog, heading, input, link, muted, panel, row, select, stack, table, time, toggle } from '../dom.js'
 import { userLink } from '../parts.js'
-import { find, isStaff } from '../rules.js'
+import { activeMute, find, isAdmin, isStaff } from '../rules.js'
 import { SCRIPT } from '../seed.js'
-import { kickDialog, muteDialog } from './users.js'
+import { muteDialog, unmuteDialog } from './mutes.js'
+import { kickDialog } from './users.js'
 
 const NEXT_MESSAGE_MS = 4000
 const NEAR_END = 60
@@ -21,6 +22,13 @@ function deleteDialog(context, message) {
     [el('p', {}, message.text), field('Reason (optional)', reason)], { tone: 'danger' })
 }
 
+/** The rows of the feed stay as they are, so the button checks the state of the player when someone uses it. */
+function openMute(context, user, message) {
+  const active = activeMute(context.state, user.id)
+  if (active) unmuteDialog(context, active)
+  else muteDialog(context, user, message)
+}
+
 function messageRow(context, message) {
   const { state } = context
   const user = find(state.users, message.userId)
@@ -29,8 +37,8 @@ function messageRow(context, message) {
     muted(time(message.createdAt, 'time')), channelTag(find(state.channels, message.channelId)), userLink(state, message.userId),
     el('p', { class: 'min-w-0 grow basis-60 wrap-anywhere' }, message.text),
     row(button('Delete', () => deleteDialog(context, message), settings),
-      user && !isStaff(user) && [button('Mute', () => muteDialog(context, user), settings), button('Kick', () => kickDialog(context, user), settings),
-        el('a', { class: 'button button-small button-danger', href: `#/bans/new?user=${user.id}`, 'aria-label': `Ban ${user.name}` }, 'Ban')]))
+      user && !isStaff(user) && [button('Mute', () => openMute(context, user, message), settings), button('Kick', () => kickDialog(context, user), settings),
+        el('a', { class: 'button button-small button-danger', href: `#/bans/new?user=${user.id}&message=${message.id}`, 'aria-label': `Ban ${user.name}` }, 'Ban')]))
 }
 
 /** Rows stay in place, so that new messages do not move the focus or lose a click. */
@@ -115,6 +123,7 @@ function channelTree(state) {
 }
 
 export function channels(context) {
+  const canEdit = isAdmin(context.me)
   const actions = channel => {
     const settings = { small: true, subject: channel.name }
     return row(button('Edit', () => channelDialog(context, channel), settings),
@@ -128,10 +137,10 @@ export function channels(context) {
     { label: 'Discord', cell: ({ toDiscord, discordName }) => toDiscord ? `#${discordName}` : muted('Not connected') },
     { label: 'Allowed', cell: ({ emojis, gifs }) => [emojis && 'Emojis', gifs && 'GIFs'].filter(Boolean).join(', ') || muted('Text only') },
     { label: 'Status', cell: ({ archived }) => archived ? badge('Archived') : badge('Open', 'active') },
-    { label: 'Actions', cell: actions },
-  ]
+    canEdit && { label: 'Actions', cell: actions },
+  ].filter(Boolean)
   return [
-    heading('Channels', 'The channels of the chat and their Discord connection.', button('New channel', () => channelDialog(context, {}), { tone: 'primary' })),
+    heading('Channels', 'The channels of the chat and their Discord connection.', canEdit && button('New channel', () => channelDialog(context, {}), { tone: 'primary' })),
     context.live(() => table(columns, channelTree(context.state), 'No channels.')),
   ]
 }
@@ -139,7 +148,8 @@ export function channels(context) {
 const COMMAND_TYPES = {
   message: 'Message to everyone', private: 'Only for the sender', relay: 'Send to another channel', announce: 'Announce in Event', server: 'Players on the same server',
 }
-const VARIABLES = ['{user}', '{args}', '{channel}', '[Player Count]', '[Staff Online]', '[Channel Name]']
+const EXAMPLES = { '{user}': 'DustyHarlan', '{args}': 'Radiation Rumble', '{channel}': 'Global', '[Channel Name]': 'Global', '[Player Count]': '42', '[Staff Online]': '2' }
+const exampleAnswer = text => Object.entries(EXAMPLES).reduce((answer, [variable, value]) => answer.replaceAll(variable, value), text)
 
 function commandDialog(context, command) {
   const places = context.state.channels.map(({ id, name }) => [id, name])
@@ -153,19 +163,30 @@ function commandDialog(context, command) {
   const allowed = select(places, { value: command.allowedId ?? '' }, 'Any channel')
   const cooldown = input({ type: 'number', min: 0, max: 86400, value: command.cooldown ?? 0, class: 'w-28' })
   const flags = { enabled: check('On', { checked: command.enabled ?? true }), needsText: check('Needs text after the command', { checked: command.needsText }), toDiscord: check('Also send to Discord', { checked: command.toDiscord }) }
-  const responseField = field('Answer', response, `You can use ${VARIABLES.join(' ')}`)
+  const responseField = field('Answer', response, `You can use ${Object.keys(EXAMPLES).join(' ')}`)
   const targetField = field('Send to', target)
+  const ownColor = check('Own text color', { checked: Boolean(command.color), onchange: () => adapt() })
+  const color = el('input', { type: 'color', class: 'swatch', value: command.color || '#e6c84f' })
+  const colorField = field('Text color', color)
+  const preview = el('p', { class: 'log' })
   function adapt() {
     targetField.hidden = type.value !== 'relay'
     responseField.hidden = type.value === 'relay'
+    ownColor.hidden = type.value === 'relay'
+    colorField.hidden = type.value === 'relay' || !ownColor.querySelector('input').checked
+    preview.hidden = type.value === 'relay'
+    preview.textContent = exampleAnswer(response.value) || 'The answer appears here.'
+    preview.style.color = colorField.hidden ? '' : color.value
   }
+  response.addEventListener('input', adapt)
+  color.addEventListener('input', adapt)
   adapt()
   formDialog(command.id ? `Edit ${command.trigger}` : 'New command', 'Save command', () => context.act(saveItem, { list: 'commands', item: {
-    ...command, trigger: trigger.value.trim(), alias: alias.value.trim() || null, type: type.value, description: description.value.trim(), response: response.value,
+    ...command, trigger: trigger.value.trim(), alias: alias.value.trim() || null, type: type.value, description: description.value.trim(), response: response.value, color: colorField.hidden ? '' : color.value,
     targetId: target.value || null, allowedId: allowed.value || null, cooldown: Number(cooldown.value),
     ...Object.fromEntries(Object.entries(flags).map(([key, node]) => [key, node.querySelector('input').checked])),
   } }, 'The command is saved.'), [
-    field('Command', trigger), field('Short form (optional)', alias), field('Type', type), field('Description', description), responseField, targetField,
+    field('Command', trigger), field('Short form (optional)', alias), field('Type', type), field('Description', description), responseField, ownColor, colorField, preview, targetField,
     field('Allowed in', allowed), field('Wait between uses (seconds)', cooldown), row(...Object.values(flags)),
   ])
 }
@@ -196,6 +217,7 @@ function questionsDialog(context) {
 }
 
 export function commands(context) {
+  const canEdit = isAdmin(context.me)
   const type = select(Object.entries(COMMAND_TYPES), { onchange: () => context.refresh() }, 'All types')
   const search = input({ type: 'search', oninput: () => context.refresh() })
   const isShown = command => (!type.value || command.type === type.value)
@@ -206,15 +228,15 @@ export function commands(context) {
     { label: 'Type', cell: ({ type: value, targetId }) => value === 'relay' ? `Send to ${place(targetId) ?? 'the same channel'}` : COMMAND_TYPES[value] },
     { label: 'Description', cell: ({ description, response }) => [description, response && el('div', { class: 'text-sm text-muted' }, response)] },
     { label: 'Limits', cell: ({ cooldown, allowedId }) => [cooldown ? `Every ${cooldown} s` : 'No wait', allowedId && `, only in ${place(allowedId)}`] },
-    { label: 'On', cell: command => el('input', { type: 'checkbox', class: 'switch', checked: command.enabled, 'aria-label': `${command.trigger} on`, onchange: () => context.press(saveItem, { list: 'commands', item: { ...command, enabled: !command.enabled } }, 'Saved.') }) },
-    { label: 'Actions', cell: command => row(button('Edit', () => commandDialog(context, command), { small: true, subject: command.trigger }),
+    { label: 'On', cell: command => el('input', { type: 'checkbox', class: 'switch', checked: command.enabled, disabled: !canEdit, 'aria-label': `${command.trigger} on`, onchange: () => context.press(saveItem, { list: 'commands', item: { ...command, enabled: !command.enabled } }, 'Saved.') }) },
+    canEdit && { label: 'Actions', cell: command => row(button('Edit', () => commandDialog(context, command), { small: true, subject: command.trigger }),
       button('Delete', () => confirmDialog(`Delete ${command.trigger}?`, 'Players can no longer use this command.', 'Delete command', () => context.act(removeItem, { list: 'commands', id: command.id }, 'The command is deleted.')), { small: true, tone: 'danger', subject: command.trigger })) },
-  ]
+  ].filter(Boolean)
   return [
-    heading('Commands', 'Commands that players type in the chat.', button('New command', () => commandDialog(context, {}), { tone: 'primary' })),
+    heading('Commands', 'Commands that players type in the chat.', canEdit && button('New command', () => commandDialog(context, {}), { tone: 'primary' })),
     stack(
       panel(el('h2', { class: 'mb-2 text-lg' }, 'Built-in commands'), el('p', {}, el('code', {}, '/help'), ' lists the commands. ', el('code', {}, '/report'), ' opens the report form. ', el('code', {}, '/apply'), ' opens the application form.'),
-        el('div', { class: 'mt-3' }, button('Edit questions of /apply', () => questionsDialog(context)))),
+        canEdit && el('div', { class: 'mt-3' }, button('Edit questions of /apply', () => questionsDialog(context)))),
       row(field('Type', type), field('Search', search)),
       context.live(() => table(columns, context.state.commands.filter(isShown), 'No commands match.'))),
   ]
